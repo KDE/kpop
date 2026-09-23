@@ -6,53 +6,84 @@
 */
 
 #include "fetchjob.h"
+
+#include "basejob_p.h"
 #include "kpop_debug.h"
+#include "pop3protocol_p.h"
+#include "session_p.h"
+
+namespace KPOP
+{
+class FetchJobPrivate : public BaseJobPrivate
+{
+    Q_DECLARE_PUBLIC(FetchJob)
+public:
+    FetchJobPrivate(FetchJob *q, Session *session)
+        : BaseJobPrivate(q, session)
+    {
+    }
+
+    void slotData(const QByteArray &data) override
+    {
+        Q_Q(FetchJob);
+        mCurrentMessage += data;
+        mBytesDownloaded += data.size();
+        mDataCounter++;
+        if (mDataCounter % 5 == 0) {
+            q->setProcessedAmount(KJob::Bytes, mBytesDownloaded);
+        }
+    }
+
+    void handleJobDone(const Result &result) override
+    {
+        Q_Q(FetchJob);
+        disconnect(sessionInternal()->getProtocol(), &POP3Protocol::messageComplete, q, &FetchJob::slotMessageComplete);
+        BaseJobPrivate::handleJobDone(result);
+    }
+
+    QList<int> mIdsPendingDownload;
+    QByteArray mCurrentMessage;
+    int mBytesDownloaded = 0;
+    int mTotalBytesToDownload = 0;
+    uint mDataCounter = 0;
+};
+}
 
 using namespace KPOP;
 
 FetchJob::FetchJob(Session *session)
-    : BaseJob(session)
+    : BaseJob(new FetchJobPrivate(this, session))
 {
 }
 
 void FetchJob::setFetchIds(const QList<int> &ids, const QList<int> &sizes)
 {
-    mIdsPendingDownload = ids;
+    Q_D(FetchJob);
+
+    d->mIdsPendingDownload = ids;
     for (int size : std::as_const(sizes)) {
-        mTotalBytesToDownload += size;
+        d->mTotalBytesToDownload += size;
     }
 }
 
 void FetchJob::start()
 {
-    setTotalAmount(KJob::Bytes, mTotalBytesToDownload);
-    connect(mSession->getProtocol(), &POP3Protocol::messageComplete, this, &FetchJob::slotMessageComplete);
-    startJob(QLatin1StringView("/download/") + intListToString(mIdsPendingDownload));
-}
+    Q_D(FetchJob);
 
-void FetchJob::slotData(const QByteArray &data)
-{
-    mCurrentMessage += data;
-    mBytesDownloaded += data.size();
-    mDataCounter++;
-    if (mDataCounter % 5 == 0) {
-        setProcessedAmount(KJob::Bytes, mBytesDownloaded);
-    }
-}
-
-void FetchJob::handleJobDone(const Result &result)
-{
-    disconnect(mSession->getProtocol(), &POP3Protocol::messageComplete, this, &FetchJob::slotMessageComplete);
-    BaseJob::handleJobDone(result);
+    setTotalAmount(KJob::Bytes, d->mTotalBytesToDownload);
+    connect(d->sessionInternal()->getProtocol(), &POP3Protocol::messageComplete, this, &FetchJob::slotMessageComplete);
+    d->startJob(QLatin1StringView("/download/") + BaseJobPrivate::intListToString(d->mIdsPendingDownload));
 }
 
 void FetchJob::slotMessageComplete()
 {
+    Q_D(FetchJob);
+
     std::shared_ptr<KMime::Message> msg(new KMime::Message);
-    msg->setContent(KMime::CRLFtoLF(mCurrentMessage));
+    msg->setContent(KMime::CRLFtoLF(d->mCurrentMessage));
     msg->parse();
 
-    mCurrentMessage.clear();
-    const int idOfCurrentMessage = mIdsPendingDownload.takeFirst();
+    d->mCurrentMessage.clear();
+    const int idOfCurrentMessage = d->mIdsPendingDownload.takeFirst();
     Q_EMIT messageFinished(idOfCurrentMessage, msg);
 }

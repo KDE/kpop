@@ -11,16 +11,15 @@
 
 namespace KPOP
 {
+class DeleteJobPrivate;
 class KPOP_EXPORT DeleteJob : public BaseJob
 {
     Q_OBJECT
+    Q_DECLARE_PRIVATE(DeleteJob)
 public:
     explicit DeleteJob(Session *session);
     void setDeleteIds(const QList<int> &ids);
     void start() override;
     QList<int> deletedIDs() const;
-
-private:
-    QList<int> mIdsToDelete;
 };
 }

@@ -6,50 +6,69 @@
 */
 
 #include "listjob.h"
+
+#include "basejob_p.h"
 #include "kpop_debug.h"
+
+namespace KPOP
+{
+class ListJobPrivate : public BaseJobPrivate
+{
+public:
+    explicit ListJobPrivate(ListJob *q, Session *session)
+        : BaseJobPrivate(q, session)
+    {
+    }
+
+    void slotData(const QByteArray &data) override
+    {
+        Q_ASSERT(!data.isEmpty());
+
+        const QByteArray cleanData = BaseJobPrivate::cleanupListResponse(data);
+        const int space = cleanData.indexOf(' ');
+
+        if (space > 0) {
+            QByteArray lengthString = cleanData.mid(space + 1);
+            const int spaceInLengthPos = lengthString.indexOf(' ');
+            if (spaceInLengthPos != -1) {
+                lengthString.truncate(spaceInLengthPos);
+            }
+            const int length = lengthString.toInt();
+
+            QByteArray idString = cleanData.left(space);
+
+            bool idIsNumber;
+            const int id = QString::fromLatin1(idString).toInt(&idIsNumber);
+            if (idIsNumber) {
+                mIdList.insert(id, length);
+            } else {
+                qCWarning(KPOP_LOG) << "Got non-integer ID as part of the LIST response, ignoring" << idString.data();
+            }
+        } else {
+            qCWarning(KPOP_LOG) << "Got invalid LIST response:" << data.data();
+        }
+    }
+
+    QMap<int, int> mIdList;
+};
+}
 
 using namespace KPOP;
 
 ListJob::ListJob(Session *session)
-    : BaseJob(session)
+    : BaseJob(new ListJobPrivate(this, session))
 {
 }
 
 void ListJob::start()
 {
-    startJob(QStringLiteral("/index"));
-}
-
-void ListJob::slotData(const QByteArray &data)
-{
-    Q_ASSERT(!data.isEmpty());
-
-    const QByteArray cleanData = cleanupListResponse(data);
-    const int space = cleanData.indexOf(' ');
-
-    if (space > 0) {
-        QByteArray lengthString = cleanData.mid(space + 1);
-        const int spaceInLengthPos = lengthString.indexOf(' ');
-        if (spaceInLengthPos != -1) {
-            lengthString.truncate(spaceInLengthPos);
-        }
-        const int length = lengthString.toInt();
-
-        QByteArray idString = cleanData.left(space);
-
-        bool idIsNumber;
-        const int id = QString::fromLatin1(idString).toInt(&idIsNumber);
-        if (idIsNumber) {
-            mIdList.insert(id, length);
-        } else {
-            qCWarning(KPOP_LOG) << "Got non-integer ID as part of the LIST response, ignoring" << idString.data();
-        }
-    } else {
-        qCWarning(KPOP_LOG) << "Got invalid LIST response:" << data.data();
-    }
+    Q_D(ListJob);
+    d->startJob(QStringLiteral("/index"));
 }
 
 QMap<int, int> ListJob::idList() const
 {
-    return mIdList;
+    Q_D(const ListJob);
+
+    return d->mIdList;
 }

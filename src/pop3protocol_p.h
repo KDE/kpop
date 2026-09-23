@@ -25,19 +25,6 @@ public:
     POP3Protocol(Pop3Settings settings, const QString &password);
     ~POP3Protocol() override;
 
-    // clang-format off
-    enum {
-        ERR_LOGIN_FAILED_TRY_FALLBACKS = KJob::UserDefinedError + 1,
-        ERR_SASL_FAILURE,
-        ERR_SSL_FAILURE,
-        ERR_CANNOT_LOGIN,
-        ERR_USER_CANCELED,
-        ERR_INTERNAL,
-        ERR_PROTOCOL,
-        ERR_DISCONNECTED,
-    };
-    // clang-format on
-
     static bool initSASL();
 
     /**

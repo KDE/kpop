@@ -9,9 +9,13 @@
 #include "kpop_export.h"
 #include <QString>
 
+class Pop3SettingsPrivate;
+
 class KPOP_EXPORT Pop3Settings
 {
 public:
+    explicit Pop3Settings();
+
     [[nodiscard]] QString login() const;
     void setLogin(const QString &value);
 
@@ -37,12 +41,5 @@ public:
     void setUseProxy(bool value);
 
 private:
-    QString mLogin;
-    QString mHost;
-    uint mPort = 110;
-    int mAuthenticationMethod = 0;
-    bool mUseSSL = false;
-    bool mUseTLS = false;
-    bool mPipelining = false;
-    bool mUseProxy = false;
+    Pop3SettingsPrivate *const d;
 };

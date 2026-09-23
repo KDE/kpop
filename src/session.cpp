@@ -10,23 +10,28 @@
 #include <QThread>
 
 #include "kpop_debug.h"
-#include "pop3protocol.h"
+#include "pop3protocol_p.h"
 #include "pop3settings.h"
-#include "session.h"
+#include "session_p.h"
 
 using namespace KPOP;
 
-Session::Session(const Pop3Settings &settings, const QString &password)
+SessionPrivate::SessionPrivate(const Pop3Settings &settings, const QString &password)
     : mProtocol(std::make_unique<POP3Protocol>(settings, password))
     , mThread(new QThread)
 {
-    qRegisterMetaType<Result>();
-    connect(mProtocol.get(), &POP3Protocol::sslError, this, &Session::handleSslError, Qt::BlockingQueuedConnection);
+    connect(mProtocol.get(), &POP3Protocol::sslError, this, &SessionPrivate::handleSslError, Qt::BlockingQueuedConnection);
     mProtocol->moveToThread(mThread.get());
     mThread->start();
 }
 
-Session::~Session()
+Session::Session(const Pop3Settings &settings, const QString &password)
+    : d(new SessionPrivate(settings, password))
+{
+    qRegisterMetaType<Result>();
+}
+
+SessionPrivate::~SessionPrivate()
 {
     QMetaObject::invokeMethod(mProtocol.get(), [this]() {
         Q_ASSERT(QThread::currentThread() != qApp->thread());
@@ -36,18 +41,20 @@ Session::~Session()
     mThread->wait();
 }
 
-void Session::setCurrentJob(KJob *job)
+Session::~Session() = default;
+
+void SessionPrivate::setCurrentJob(KJob *job)
 {
     mCurrentJob = job;
 }
 
-void Session::handleSslError(const KSslErrorUiData &errorData)
+void SessionPrivate::handleSslError(const KSslErrorUiData &errorData)
 {
     const bool cont = KIO::SslUi::askIgnoreSslErrors(errorData, KIO::SslUi::RecallAndStoreRules);
     mProtocol->setContinueAfterSslError(cont);
 }
 
-POP3Protocol *Session::getProtocol() const
+POP3Protocol *SessionPrivate::getProtocol() const
 {
     return mProtocol.get();
 }
@@ -55,16 +62,16 @@ POP3Protocol *Session::getProtocol() const
 void Session::abortCurrentJob()
 {
     // This is never the case anymore, since all jobs are sync
-    if (mCurrentJob) {
-        mCurrentJob->kill(KJob::Quietly);
-        mCurrentJob = nullptr;
+    if (d->mCurrentJob) {
+        d->mCurrentJob->kill(KJob::Quietly);
+        d->mCurrentJob = nullptr;
     }
 }
 
 void Session::closeSession()
 {
-    QMetaObject::invokeMethod(mProtocol.get(), [this]() {
+    QMetaObject::invokeMethod(d->mProtocol.get(), [this]() {
         Q_ASSERT(QThread::currentThread() != qApp->thread());
-        mProtocol->closeConnection();
+        d->mProtocol->closeConnection();
     });
 }

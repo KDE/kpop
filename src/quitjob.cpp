@@ -7,15 +7,18 @@
 
 #include "quitjob.h"
 
+#include "basejob_p.h"
+#include "session_p.h"
+
 using namespace KPOP;
 
 QuitJob::QuitJob(Session *session)
-    : BaseJob(session)
+    : BaseJob(new BaseJobPrivate(this, session))
 {
 }
 
 void QuitJob::start()
 {
-    mSession->closeSession();
+    d_ptr->mSession->closeSession();
     Q_EMIT jobDone(Result::pass());
 }

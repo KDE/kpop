@@ -8,18 +8,32 @@
 #include <MailTransport/Transport>
 #include <QThread>
 
-#include "basejob.h"
+#include "basejob_p.h"
 #include "kpop_debug.h"
-#include "pop3protocol.h"
+#include "pop3protocol_p.h"
+#include "session_p.h"
 
 using namespace KPOP;
 
-BaseJob::BaseJob(Session *session)
-    : mSession(session)
+BaseJobPrivate::BaseJobPrivate(BaseJob *q, Session *session)
+    : q_ptr(q)
+    , mSession(session)
 {
-    session->setCurrentJob(this);
-    connect(this, &BaseJob::jobDone, this, &BaseJob::handleJobDone);
 }
+
+SessionPrivate *BaseJobPrivate::sessionInternal() const
+{
+    return mSession->d;
+}
+
+BaseJob::BaseJob(BaseJobPrivate *d)
+    : d_ptr(d)
+{
+    d_ptr->sessionInternal()->setCurrentJob(this);
+    connect(this, &BaseJob::jobDone, d_ptr, &BaseJobPrivate::handleJobDone);
+}
+
+BaseJobPrivate::~BaseJobPrivate() = default;
 
 BaseJob::~BaseJob()
 {
@@ -28,37 +42,42 @@ BaseJob::~BaseJob()
     // mSession->setCurrentJob(nullptr);
 }
 
-void BaseJob::startJob(const QString &path)
+Session *BaseJob::session() const
+{
+    return d_ptr->mSession;
+}
+
+void BaseJobPrivate::startJob(const QString &path)
 {
     Q_ASSERT(QThread::currentThread() == qApp->thread());
-    POP3Protocol *protocol = mSession->getProtocol();
-    connect(protocol, &POP3Protocol::data, this, &BaseJob::slotData);
+    POP3Protocol *protocol = sessionInternal()->getProtocol();
+    connect(protocol, &POP3Protocol::data, this, &BaseJobPrivate::slotData);
     // Important: copy the arguments into the lambda, it'll crash if you capture by reference
     QMetaObject::invokeMethod(protocol, [this, path, protocol]() {
         Q_ASSERT(QThread::currentThread() != qApp->thread());
         const Result result = protocol->get(path);
-        disconnect(protocol, &POP3Protocol::data, this, &BaseJob::slotData);
-        Q_EMIT jobDone(result);
+        disconnect(protocol, &POP3Protocol::data, this, &BaseJobPrivate::slotData);
+        Q_EMIT q_ptr->jobDone(result);
     });
 }
 
-void BaseJob::handleJobDone(const Result &result)
+void BaseJobPrivate::handleJobDone(const Result &result)
 {
     Q_ASSERT(QThread::currentThread() == qApp->thread());
-    mSession->setCurrentJob(nullptr);
+    sessionInternal()->setCurrentJob(nullptr);
     if (!result.success) {
-        setError(result.error);
-        setErrorText(result.errorString);
+        q_ptr->setError(result.error);
+        q_ptr->setErrorText(result.errorString);
     }
-    emitResult();
+    q_ptr->emitResult();
 }
 
-void BaseJob::slotData(const QByteArray &data)
+void BaseJobPrivate::slotData(const QByteArray &data)
 {
     qCWarning(KPOP_LOG) << "Got unexpected job data:" << data.data();
 }
 
-QByteArray BaseJob::cleanupListResponse(const QByteArray &response)
+QByteArray BaseJobPrivate::cleanupListResponse(const QByteArray &response)
 {
     QByteArray ret = response.simplified(); // Workaround for Maillennium POP3/UNIBOX
 
@@ -70,7 +89,7 @@ QByteArray BaseJob::cleanupListResponse(const QByteArray &response)
     return ret;
 }
 
-QString BaseJob::intListToString(const QList<int> &intList)
+QString BaseJobPrivate::intListToString(const QList<int> &intList)
 {
     QString idList;
     for (const int id : intList) {

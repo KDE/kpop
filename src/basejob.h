@@ -7,29 +7,27 @@
 
 #pragma once
 
+#include "result.h"
 #include "session.h"
 
 namespace KPOP
 {
+class BaseJobPrivate;
 class KPOP_EXPORT BaseJob : public KJob
 {
     Q_OBJECT
+    Q_DECLARE_PRIVATE(BaseJob)
 public:
-    explicit BaseJob(Session *session);
     ~BaseJob() override;
+    [[nodiscard]] Session *session() const;
 
 Q_SIGNALS:
     // internal signal
     void jobDone(const Result &result);
 
 protected:
-    virtual void slotData(const QByteArray &data);
-    virtual void handleJobDone(const Result &result);
-    void startJob(const QString &path);
+    explicit BaseJob(BaseJobPrivate *d);
 
-    static QByteArray cleanupListResponse(const QByteArray &response);
-    static QString intListToString(const QList<int> &intList);
-
-    Session *const mSession;
+    BaseJobPrivate *const d_ptr;
 };
 }

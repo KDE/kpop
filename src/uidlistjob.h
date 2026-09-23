@@ -11,19 +11,15 @@
 
 namespace KPOP
 {
+class UIDListJobPrivate;
 class KPOP_EXPORT UIDListJob : public BaseJob
 {
     Q_OBJECT
+    Q_DECLARE_PRIVATE(UIDListJob)
 public:
     explicit UIDListJob(KPOP::Session *session);
     QMap<int, QString> uidList() const;
     QMap<QString, int> idList() const;
     void start() override;
-
-private:
-    void slotData(const QByteArray &data) override;
-
-    QMap<int, QString> mUidList;
-    QMap<QString, int> mIdList;
 };
 }

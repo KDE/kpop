@@ -6,29 +6,50 @@
 */
 
 #include "deletejob.h"
+
+#include "basejob_p.h"
 #include "kpop_debug.h"
+
+namespace KPOP
+{
+class DeleteJobPrivate : public BaseJobPrivate
+{
+public:
+    DeleteJobPrivate(DeleteJob *q, Session *session)
+        : BaseJobPrivate(q, session)
+    {
+    }
+
+    QList<int> mIdsToDelete;
+};
+}
 
 using namespace KPOP;
 
 DeleteJob::DeleteJob(Session *session)
-    : BaseJob(session)
+    : BaseJob(new DeleteJobPrivate(this, session))
 {
 }
 
 void DeleteJob::setDeleteIds(const QList<int> &ids)
 {
-    mIdsToDelete = ids;
+    Q_D(DeleteJob);
+    d->mIdsToDelete = ids;
 }
 
 void DeleteJob::start()
 {
+    Q_D(DeleteJob);
+
     qCDebug(KPOP_LOG) << "================= DeleteJob::start. =============================";
-    startJob(QLatin1StringView("/remove/") + intListToString(mIdsToDelete));
+    d->startJob(QLatin1StringView("/remove/") + BaseJobPrivate::intListToString(d->mIdsToDelete));
 }
 
 QList<int> DeleteJob::deletedIDs() const
 {
+    Q_D(const DeleteJob);
+
     // FIXME : The protocol class doesn't tell us which of the IDs were actually deleted, we
     //         just assume all of them here
-    return mIdsToDelete;
+    return d->mIdsToDelete;
 }

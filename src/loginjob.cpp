@@ -12,10 +12,14 @@
 #include "kpop_debug.h"
 #include "loginjob.h"
 
+#include "basejob_p.h"
+#include "pop3protocol_p.h"
+#include "session_p.h"
+
 using namespace KPOP;
 
 LoginJob::LoginJob(Session *session)
-    : BaseJob(session)
+    : BaseJob(new BaseJobPrivate(this, session))
 {
 }
 
@@ -28,7 +32,8 @@ void LoginJob::start()
     }
 
     Q_ASSERT(QThread::currentThread() == qApp->thread());
-    POP3Protocol *protocol = mSession->getProtocol();
+
+    POP3Protocol *protocol = d_ptr->sessionInternal()->getProtocol();
     QMetaObject::invokeMethod(protocol, [this, protocol]() {
         Q_ASSERT(QThread::currentThread() != qApp->thread());
         const Result result = protocol->openConnection();

@@ -6,82 +6,102 @@
 
 #include "pop3settings.h"
 
+class Pop3SettingsPrivate
+{
+    friend class Pop3Settings;
+
+private:
+    QString mLogin;
+    QString mHost;
+    uint mPort = 110;
+    Pop3Settings::AuthenticationMethod mAuthenticationMethod = Pop3Settings::Clear;
+    bool mUseSSL = false;
+    bool mUseTLS = false;
+    bool mPipelining = false;
+    bool mUseProxy = false;
+};
+
+Pop3Settings::Pop3Settings()
+    : d(new Pop3SettingsPrivate())
+{
+}
+
 QString Pop3Settings::login() const
 {
-    return mLogin;
+    return d->mLogin;
 }
 
 void Pop3Settings::setLogin(const QString &value)
 {
-    mLogin = value;
+    d->mLogin = value;
 }
 
 QString Pop3Settings::host() const
 {
-    return mHost;
+    return d->mHost;
 }
 
 void Pop3Settings::setHost(const QString &value)
 {
-    mHost = value;
+    d->mHost = value;
 }
 
 uint Pop3Settings::port() const
 {
-    return mPort;
+    return d->mPort;
 }
 
 void Pop3Settings::setPort(const uint value)
 {
-    mPort = value;
+    d->mPort = value;
 }
 
 int Pop3Settings::authenticationMethod() const
 {
-    return mAuthenticationMethod;
+    return d->mAuthenticationMethod;
 }
 
 void Pop3Settings::setAuthenticationMethod(int value)
 {
-    mAuthenticationMethod = value;
+    d->mAuthenticationMethod = value;
 }
 
 bool Pop3Settings::useSSL() const
 {
-    return mUseSSL;
+    return d->mUseSSL;
 }
 
 void Pop3Settings::setUseSSL(const bool value)
 {
-    mUseSSL = value;
+    d->mUseSSL = value;
 }
 
 bool Pop3Settings::useTLS() const
 {
-    return mUseTLS;
+    return d->mUseTLS;
 }
 
 void Pop3Settings::setUseTLS(const bool value)
 {
-    mUseTLS = value;
+    d->mUseTLS = value;
 }
 
 bool Pop3Settings::pipelining() const
 {
-    return mPipelining;
+    return d->mPipelining;
 }
 
 void Pop3Settings::setPipelining(const bool value)
 {
-    mPipelining = value;
+    d->mPipelining = value;
 }
 
 bool Pop3Settings::useProxy() const
 {
-    return mUseProxy;
+    return d->mUseProxy;
 }
 
 void Pop3Settings::setUseProxy(const bool value)
 {
-    mUseProxy = value;
+    d->mUseProxy = value;
 }

@@ -6,7 +6,8 @@
  * SPDX-License-Identifier: BSD-2-Clause
  *
  */
-#include "pop3protocol.h"
+#include "pop3errors.h"
+#include "pop3protocol_p.h"
 #include "pop3settings.h"
 
 extern "C" {
@@ -33,6 +34,8 @@ extern "C" {
 #define GREETING_BUF_LEN 1024
 #define MAX_RESPONSE_LEN 512
 #define MAX_COMMANDS 10
+
+using namespace KPOP;
 
 static const int s_connectTimeout = 20 * 1000; // 20 sec
 
@@ -884,5 +887,3 @@ void POP3Protocol::setContinueAfterSslError(bool b)
 {
     mContinueAfterSslError = b;
 }
-
-#include "moc_pop3protocol.cpp"

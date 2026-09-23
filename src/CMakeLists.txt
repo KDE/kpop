@@ -26,15 +26,18 @@ target_sources(
         pop3settings.cpp
         quitjob.cpp
         basejob.h
+        basejob_p.h
         deletejob.h
         fetchjob.h
         listjob.h
         loginjob.h
-        pop3protocol.h
+        pop3protocol_p.h
+        pop3errors.h
         pop3settings.h
         quitjob.h
         result.h
         session.h
+        session_p.h
         uidlistjob.h
 )
 
@@ -45,7 +48,7 @@ ecm_generate_headers(KPOP_CamelCase_HEADERS
         FetchJob
         ListJob
         LoginJob
-        Pop3Protocol
+        Pop3Errors
         Pop3Settings
         QuitJob
         Result
@@ -76,6 +79,7 @@ target_link_libraries(
         KF6::KIOWidgets # SslUi
         KF6::Mime
         KPim6::MailTransport
+    PRIVATE
         Sasl2::Sasl2
 )
 
