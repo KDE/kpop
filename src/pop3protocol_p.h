@@ -50,7 +50,7 @@ public:
     void setContinueAfterSslError(bool b);
 
 Q_SIGNALS:
-    void sslError(const KSslErrorUiData &);
+    void sslError(const QSslSocket *socket);
     void data(const QByteArray &data);
     void messageComplete();
 

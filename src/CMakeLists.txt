@@ -38,6 +38,7 @@ target_sources(
         result.h
         session.h
         session_p.h
+        sessionuiproxy.h
         uidlistjob.h
 )
 
@@ -53,6 +54,7 @@ ecm_generate_headers(KPOP_CamelCase_HEADERS
         QuitJob
         Result
         Session
+        SessionUiProxy
         UidListJob
         PREFIX KPOP
 
@@ -75,11 +77,11 @@ target_link_libraries(
     KF6POP
     PUBLIC
         KF6::CoreAddons # for KJob
-        KF6::I18n
-        KF6::KIOWidgets # SslUi
+        Qt6::Network
         KF6::Mime
         KPim6::MailTransport
     PRIVATE
+        KF6::I18n
         Sasl2::Sasl2
 )
 

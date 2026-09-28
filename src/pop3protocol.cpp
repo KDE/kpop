@@ -29,8 +29,6 @@ extern "C" {
 #include <QThread>
 #include <cstring>
 
-#include <KSslErrorUiData>
-
 #define GREETING_BUF_LEN 1024
 #define MAX_RESPONSE_LEN 512
 #define MAX_COMMANDS 10
@@ -559,7 +557,7 @@ Result POP3Protocol::startSsl()
         qCDebug(KPOP_LOG) << "Initial SSL handshake failed. cipher.isNull() is" << cipher.isNull() << ", cipher.usedBits() is" << cipher.usedBits()
                           << ", the socket says:" << mSocket->errorString() << "and the SSL errors are:" << errorString;
         mContinueAfterSslError = false;
-        Q_EMIT sslError(KSslErrorUiData(mSocket));
+        Q_EMIT sslError(mSocket);
         if (!mContinueAfterSslError) {
             if (errorString.isEmpty())
                 errorString = mSocket->errorString();

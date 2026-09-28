@@ -18,10 +18,6 @@ find_dependency(
     "@KF_MIN_VERSION@"
 )
 find_dependency(
-    KF6KIO
-    "@KF_MIN_VERSION@"
-)
-find_dependency(
     KPim6MailTransport
     "@KMAILTRANSPORT_LIB_VERSION@"
 )

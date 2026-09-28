@@ -5,7 +5,6 @@
    SPDX-License-Identifier: LGPL-2.0-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 */
 
-#include <KIO/SslUi>
 #include <MailTransport/Transport>
 #include <QThread>
 
@@ -48,9 +47,9 @@ void SessionPrivate::setCurrentJob(KJob *job)
     mCurrentJob = job;
 }
 
-void SessionPrivate::handleSslError(const KSslErrorUiData &errorData)
+void SessionPrivate::handleSslError(const QSslSocket *socket)
 {
-    const bool cont = KIO::SslUi::askIgnoreSslErrors(errorData, KIO::SslUi::RecallAndStoreRules);
+    const bool cont = uiProxy && uiProxy->ignoreSslError(socket);
     mProtocol->setContinueAfterSslError(cont);
 }
 
@@ -66,6 +65,11 @@ void Session::abortCurrentJob()
         d->mCurrentJob->kill(KJob::Quietly);
         d->mCurrentJob = nullptr;
     }
+}
+
+void Session::setUiProxy(const SessionUiProxy::Ptr &proxy)
+{
+    d->uiProxy = proxy;
 }
 
 void Session::closeSession()

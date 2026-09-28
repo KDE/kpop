@@ -30,10 +30,11 @@ public:
     void setCurrentJob(KJob *job);
 
 private:
-    void handleSslError(const KSslErrorUiData &);
+    void handleSslError(const QSslSocket *socket);
 
     std::unique_ptr<POP3Protocol> mProtocol;
     KJob *mCurrentJob = nullptr;
     std::unique_ptr<QThread> mThread;
+    SessionUiProxy::Ptr uiProxy;
 };
 }

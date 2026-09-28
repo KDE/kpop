@@ -9,6 +9,7 @@
 
 #include "kpop_export.h"
 #include "pop3settings.h"
+#include "sessionuiproxy.h"
 
 #include <KJob>
 #include <KMime/Message>
@@ -30,6 +31,7 @@ public:
 
     void abortCurrentJob();
     void closeSession();
+    void setUiProxy(const SessionUiProxy::Ptr &proxy);
 
 private:
     SessionPrivate *const d;
