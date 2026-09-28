@@ -78,7 +78,7 @@ add_subdirectory(src)
 
 if(BUILD_TESTING)
     find_package(Qt6 ${REQUIRED_QT_VERSION} CONFIG REQUIRED Test)
-    #    add_subdirectory(autotests)
+    add_subdirectory(autotests)
 endif()
 
 include(ECMFeatureSummary)
