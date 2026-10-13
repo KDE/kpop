@@ -66,7 +66,7 @@ void BaseJobPrivate::handleJobDone(const Result &result)
     Q_ASSERT(QThread::currentThread() == qApp->thread());
     sessionInternal()->setCurrentJob(nullptr);
     if (!result.success) {
-        q_ptr->setError(result.error);
+        q_ptr->setError(result.error != 0 ? result.error : KJob::UserDefinedError);
         q_ptr->setErrorText(result.errorString);
     }
     q_ptr->emitResult();

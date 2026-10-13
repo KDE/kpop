@@ -86,6 +86,20 @@ private Q_SLOTS:
         }
     }
 
+    void testWrongHostLogin()
+    {
+        Pop3Settings settings;
+        settings.setHost(QStringLiteral("127.0.0.1"));
+        settings.setPort(0); // Invalid port
+        settings.setLogin(QStringLiteral("user"));
+        settings.setAuthenticationMethod(MailTransport::TransportBase::CLEAR);
+
+        KPOP::Session session(settings, QStringLiteral("password"));
+
+        auto login = new KPOP::LoginJob(&session);
+        QVERIFY(!login->exec());
+    }
+
     void testApopLogin_data()
     {
         QTest::addColumn<QString>("challenge");
