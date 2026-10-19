@@ -78,7 +78,6 @@ target_link_libraries(
         KF6::CoreAddons # for KJob
         Qt6::Network
         KF6::Mime
-        KPim6::MailTransport
     PRIVATE
         KF6::I18n
         Sasl2::Sasl2

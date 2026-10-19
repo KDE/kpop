@@ -56,12 +56,12 @@ void Pop3Settings::setPort(const uint value)
     d->mPort = value;
 }
 
-int Pop3Settings::authenticationMethod() const
+Pop3Settings::AuthenticationMethod Pop3Settings::authenticationMethod() const
 {
     return d->mAuthenticationMethod;
 }
 
-void Pop3Settings::setAuthenticationMethod(int value)
+void Pop3Settings::setAuthenticationMethod(AuthenticationMethod value)
 {
     d->mAuthenticationMethod = value;
 }

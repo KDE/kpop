@@ -14,6 +14,19 @@ class Pop3SettingsPrivate;
 class KPOP_EXPORT Pop3Settings
 {
 public:
+    enum AuthenticationMethod {
+        Clear = 0,
+        Login,
+        Plain,
+        CramMD5,
+        DigestMD5,
+        GSSAPI,
+        NTLM,
+        APOP,
+        Anonymous,
+        XOAuth2,
+    };
+
     explicit Pop3Settings();
 
     [[nodiscard]] QString login() const;
@@ -25,8 +38,8 @@ public:
     [[nodiscard]] uint port() const;
     void setPort(uint value);
 
-    [[nodiscard]] int authenticationMethod() const;
-    void setAuthenticationMethod(int value);
+    [[nodiscard]] AuthenticationMethod authenticationMethod() const;
+    void setAuthenticationMethod(AuthenticationMethod value);
 
     [[nodiscard]] bool useSSL() const;
     void setUseSSL(bool value);

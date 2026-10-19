@@ -41,15 +41,12 @@ include(ECMDeprecationSettings)
 
 include(ECMInstalledLibraryCheck)
 
-set(KMAILTRANSPORT_LIB_VERSION "6.8.40")
-
 find_package(Sasl2 REQUIRED)
 find_package(Qt6Core ${REQUIRED_QT_VERSION} REQUIRED NO_MODULE)
 find_package(Qt6 ${REQUIRED_QT_VERSION} REQUIRED COMPONENTS Network)
 find_package(KF6CoreAddons ${KF_MIN_VERSION} CONFIG REQUIRED)
 find_package(KF6I18n ${KF_MIN_VERSION} CONFIG REQUIRED)
 find_package(KF6Mime ${KF_MIN_VERSION} CONFIG REQUIRED)
-find_package(KPim6MailTransport ${KMAILTRANSPORT_LIB_VERSION} CONFIG REQUIRED)
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(Libpsl REQUIRED IMPORTED_TARGET libpsl)

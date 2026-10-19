@@ -20,7 +20,6 @@ macro(KPOP_UNIT_TESTS)
             KF6::CoreAddons
             KF6::I18n
             KF6::Mime
-            KPim6::MailTransport
         )
         set_target_properties(
             ${_testname}

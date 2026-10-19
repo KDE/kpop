@@ -9,6 +9,7 @@
 
 #include "basejob.h"
 #include "result_p.h"
+#include <QCoreApplication>
 
 namespace KPOP
 {

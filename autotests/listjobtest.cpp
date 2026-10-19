@@ -10,7 +10,6 @@
 #include "kpop/session.h"
 #include "kpoptest/fakeserver.h"
 
-#include <MailTransport/Transport>
 #include <QTest>
 
 using MapIntInt = QMap<int, int>;
@@ -80,7 +79,7 @@ private Q_SLOTS:
         settings.setHost(QStringLiteral("127.0.0.1"));
         settings.setPort(fakeServer.port());
         settings.setLogin(QStringLiteral("user"));
-        settings.setAuthenticationMethod(MailTransport::Transport::CLEAR);
+        settings.setAuthenticationMethod(Pop3Settings::Clear);
 
         KPOP::Session session(settings, QStringLiteral("password"));
 
@@ -112,7 +111,7 @@ private Q_SLOTS:
         settings.setHost(QStringLiteral("127.0.0.1"));
         settings.setPort(fakeServer.port());
         settings.setLogin(QStringLiteral("user"));
-        settings.setAuthenticationMethod(MailTransport::Transport::CLEAR);
+        settings.setAuthenticationMethod(Pop3Settings::Clear);
 
         KPOP::Session session(settings, QStringLiteral("password"));
 

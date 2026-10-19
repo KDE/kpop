@@ -10,7 +10,6 @@
 #include "kpop/session.h"
 #include "kpoptest/fakeserver.h"
 
-#include <MailTransport/Transport>
 #include <QTest>
 
 class LoginJobTest : public QObject
@@ -71,7 +70,7 @@ private Q_SLOTS:
         settings.setHost(QStringLiteral("127.0.0.1"));
         settings.setPort(fakeServer.port());
         settings.setLogin(user);
-        settings.setAuthenticationMethod(MailTransport::TransportBase::CLEAR);
+        settings.setAuthenticationMethod(Pop3Settings::Clear);
 
         KPOP::Session session(settings, password);
 
@@ -92,7 +91,7 @@ private Q_SLOTS:
         settings.setHost(QStringLiteral("127.0.0.1"));
         settings.setPort(0); // Invalid port
         settings.setLogin(QStringLiteral("user"));
-        settings.setAuthenticationMethod(MailTransport::TransportBase::CLEAR);
+        settings.setAuthenticationMethod(Pop3Settings::Clear);
 
         KPOP::Session session(settings, QStringLiteral("password"));
 
@@ -150,7 +149,7 @@ private Q_SLOTS:
         settings.setHost(QStringLiteral("127.0.0.1"));
         settings.setPort(fakeServer.port());
         settings.setLogin(QStringLiteral("user"));
-        settings.setAuthenticationMethod(MailTransport::Transport::APOP);
+        settings.setAuthenticationMethod(Pop3Settings::APOP);
 
         KPOP::Session session(settings, QStringLiteral("password"));
 
@@ -177,7 +176,7 @@ private Q_SLOTS:
         settings.setHost(QStringLiteral("127.0.0.1"));
         settings.setPort(fakeServer.port());
         settings.setLogin(QStringLiteral("user"));
-        settings.setAuthenticationMethod(MailTransport::Transport::EnumAuthenticationType::PLAIN);
+        settings.setAuthenticationMethod(Pop3Settings::Plain);
 
         KPOP::Session session(settings, QStringLiteral("password"));
 

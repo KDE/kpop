@@ -16,13 +16,12 @@ extern "C" {
 
 #include "kpop_debug.h"
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QFile>
 #include <QNetworkProxy>
 #include <QRegularExpression>
 
 #include <KLocalizedString>
-
-#include <MailTransport/Transport>
 
 #include <QSslCipher>
 #include <QSslSocket>
@@ -270,14 +269,14 @@ POP3Protocol::Resp POP3Protocol::command(const QByteArray &cmd, char *recv_buf, 
 
 static bool useSASL(const Pop3Settings &settings)
 {
-    const int type = settings.authenticationMethod();
+    const Pop3Settings::AuthenticationMethod type = settings.authenticationMethod();
     switch (type) {
-    case MailTransport::Transport::EnumAuthenticationType::PLAIN:
-    case MailTransport::Transport::EnumAuthenticationType::LOGIN:
-    case MailTransport::Transport::EnumAuthenticationType::CRAM_MD5:
-    case MailTransport::Transport::EnumAuthenticationType::DIGEST_MD5:
-    case MailTransport::Transport::EnumAuthenticationType::NTLM:
-    case MailTransport::Transport::EnumAuthenticationType::GSSAPI:
+    case Pop3Settings::Plain:
+    case Pop3Settings::Login:
+    case Pop3Settings::CramMD5:
+    case Pop3Settings::DigestMD5:
+    case Pop3Settings::NTLM:
+    case Pop3Settings::GSSAPI:
         return true;
     default:
         return false;
@@ -287,21 +286,21 @@ static bool useSASL(const Pop3Settings &settings)
 static QString saslAuthTypeString(const Pop3Settings &settings)
 {
     switch (settings.authenticationMethod()) {
-    case MailTransport::Transport::EnumAuthenticationType::LOGIN:
+    case Pop3Settings::Login:
         return QStringLiteral("LOGIN");
-    case MailTransport::Transport::EnumAuthenticationType::PLAIN:
+    case Pop3Settings::Plain:
         return QStringLiteral("PLAIN");
-    case MailTransport::Transport::EnumAuthenticationType::CRAM_MD5:
+    case Pop3Settings::CramMD5:
         return QStringLiteral("CRAM-MD5");
-    case MailTransport::Transport::EnumAuthenticationType::DIGEST_MD5:
+    case Pop3Settings::DigestMD5:
         return QStringLiteral("DIGEST-MD5");
-    case MailTransport::Transport::EnumAuthenticationType::GSSAPI:
+    case Pop3Settings::GSSAPI:
         return QStringLiteral("GSSAPI");
-    case MailTransport::Transport::EnumAuthenticationType::NTLM:
+    case Pop3Settings::NTLM:
         return QStringLiteral("NTLM");
-    case MailTransport::Transport::EnumAuthenticationType::CLEAR:
+    case Pop3Settings::Clear:
         return QStringLiteral("USER");
-    case MailTransport::Transport::EnumAuthenticationType::APOP:
+    case Pop3Settings::APOP:
         return QStringLiteral("APOP");
     default:
         break;
@@ -350,7 +349,7 @@ Result POP3Protocol::loginAPOP(const char *challenge)
 
     qCDebug(KPOP_LOG) << "Could not login via APOP. Falling back to USER/PASS";
     closeConnection();
-    if (mSettings.authenticationMethod() == MailTransport::Transport::EnumAuthenticationType::APOP) {
+    if (mSettings.authenticationMethod() == Pop3Settings::APOP) {
         return Result::fail(
             ERR_CANNOT_LOGIN,
             i18n("Login via APOP failed. The server %1 may not support APOP, although it claims to support it, or the password may be wrong.\n\n%2",
@@ -575,7 +574,7 @@ Result POP3Protocol::openConnection()
 {
     Q_ASSERT(QThread::currentThread() != qApp->thread());
 
-    m_try_apop = mSettings.authenticationMethod() == MailTransport::Transport::EnumAuthenticationType::APOP;
+    m_try_apop = mSettings.authenticationMethod() == Pop3Settings::APOP;
     m_try_sasl = useSASL(mSettings);
 
     qCDebug(KPOP_LOG);

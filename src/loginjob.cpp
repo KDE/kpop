@@ -6,7 +6,6 @@
 */
 
 #include <KLocalizedString>
-#include <MailTransport/Transport>
 #include <QThread>
 
 #include "kpop_debug.h"
