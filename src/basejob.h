@@ -7,7 +7,6 @@
 
 #pragma once
 
-#include "result.h"
 #include "session.h"
 
 namespace KPOP
@@ -20,10 +19,6 @@ class KPOP_EXPORT BaseJob : public KJob
 public:
     ~BaseJob() override;
     [[nodiscard]] Session *session() const;
-
-Q_SIGNALS:
-    // internal signal
-    void jobDone(const Result &result);
 
 protected:
     explicit BaseJob(BaseJobPrivate *d);

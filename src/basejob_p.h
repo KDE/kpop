@@ -8,6 +8,7 @@
 #pragma once
 
 #include "basejob.h"
+#include "result_p.h"
 
 namespace KPOP
 {

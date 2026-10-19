@@ -35,7 +35,7 @@ target_sources(
         pop3errors.h
         pop3settings.h
         quitjob.h
-        result.h
+        result_p.h
         session.h
         session_p.h
         sessionuiproxy.h
@@ -52,7 +52,6 @@ ecm_generate_headers(KPOP_CamelCase_HEADERS
         Pop3Errors
         Pop3Settings
         QuitJob
-        Result
         Session
         SessionUiProxy
         UidListJob

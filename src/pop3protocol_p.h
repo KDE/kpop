@@ -9,7 +9,7 @@
 #pragma once
 
 #include "pop3settings.h"
-#include "result.h"
+#include "result_p.h"
 #include <KJob>
 
 class KSslErrorUiData;

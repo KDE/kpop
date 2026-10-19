@@ -20,5 +20,5 @@ QuitJob::QuitJob(Session *session)
 void QuitJob::start()
 {
     d_ptr->mSession->closeSession();
-    Q_EMIT jobDone(Result::pass());
+    QMetaObject::invokeMethod(d_ptr, &BaseJobPrivate::handleJobDone, Qt::QueuedConnection, Result::pass());
 }

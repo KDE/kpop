@@ -30,7 +30,6 @@ BaseJob::BaseJob(BaseJobPrivate *d)
     : d_ptr(d)
 {
     d_ptr->sessionInternal()->setCurrentJob(this);
-    connect(this, &BaseJob::jobDone, d_ptr, &BaseJobPrivate::handleJobDone);
 }
 
 BaseJobPrivate::~BaseJobPrivate() = default;
@@ -57,7 +56,7 @@ void BaseJobPrivate::startJob(const QString &path)
         Q_ASSERT(QThread::currentThread() != qApp->thread());
         const Result result = protocol->get(path);
         disconnect(protocol, &POP3Protocol::data, this, &BaseJobPrivate::slotData);
-        Q_EMIT q_ptr->jobDone(result);
+        QMetaObject::invokeMethod(this, &BaseJobPrivate::handleJobDone, Qt::QueuedConnection, result);
     });
 }
 

@@ -37,6 +37,6 @@ void LoginJob::start()
     QMetaObject::invokeMethod(protocol, [this, protocol]() {
         Q_ASSERT(QThread::currentThread() != qApp->thread());
         const Result result = protocol->openConnection();
-        Q_EMIT jobDone(result);
+        QMetaObject::invokeMethod(d_ptr, &BaseJobPrivate::handleJobDone, Qt::QueuedConnection, result);
     });
 }
