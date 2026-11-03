@@ -63,9 +63,10 @@ private Q_SLOTS:
         settings.setLogin(QStringLiteral("user"));
         settings.setAuthenticationMethod(Pop3Settings::Clear);
 
-        KPOP::Session session(settings, QStringLiteral("password"));
+        KPOP::Session session(settings);
 
         auto login = new KPOP::LoginJob(&session);
+        login->setPassword(QStringLiteral("password"));
         QVERIFY(login->exec());
 
         auto job = new KPOP::DeleteJob(&session);
@@ -98,9 +99,10 @@ private Q_SLOTS:
         settings.setLogin(QStringLiteral("user"));
         settings.setAuthenticationMethod(Pop3Settings::Clear);
 
-        KPOP::Session session(settings, QStringLiteral("password"));
+        KPOP::Session session(settings);
 
         auto login = new KPOP::LoginJob(&session);
+        login->setPassword(QStringLiteral("password"));
         QVERIFY(login->exec());
 
         auto job = new KPOP::DeleteJob(&session);

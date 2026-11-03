@@ -19,7 +19,7 @@ class SessionPrivate : public QObject
     friend class Session;
 
 public:
-    explicit SessionPrivate(const Pop3Settings &settings, const QString &password);
+    explicit SessionPrivate(const Pop3Settings &settings);
     ~SessionPrivate() override;
 
     // Warning: this object lives in a different thread

@@ -26,7 +26,7 @@ class KPOP_EXPORT Session : public QObject
     friend class BaseJobPrivate;
 
 public:
-    explicit Session(const Pop3Settings &settings, const QString &password);
+    explicit Session(const Pop3Settings &settings);
     ~Session() override;
 
     void abortCurrentJob();

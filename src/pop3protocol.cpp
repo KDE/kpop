@@ -68,7 +68,7 @@ bool POP3Protocol::initSASL() // static
     return true;
 }
 
-POP3Protocol::POP3Protocol(Pop3Settings settings, const QString &password)
+POP3Protocol::POP3Protocol(Pop3Settings settings)
     : mSettings(std::move(settings))
     , mSocket(new QSslSocket(this))
 {
@@ -82,7 +82,6 @@ POP3Protocol::POP3Protocol(Pop3Settings settings, const QString &password)
     m_sServer = mSettings.host();
     m_iPort = mSettings.port();
     m_sUser = mSettings.login();
-    m_sPass = password;
 }
 
 POP3Protocol::~POP3Protocol()
@@ -239,14 +238,6 @@ bool POP3Protocol::sendCommand(const QByteArray &cmd)
 
     QByteArray cmdrn = cmd + "\r\n";
 
-    // Show the command line the client sends, but make sure the password
-    // doesn't show up in the debug output
-    if (!m_sPass.isEmpty()) {
-        QByteArray debugCommand = cmd;
-        debugCommand.replace(m_sPass.toLatin1(), "<password>");
-        // qCDebug(KPOP_LOG) << "C:" << debugCommand;
-    }
-
     // Now actually write the command to the socket
     if (mSocket->write(cmdrn.data(), cmdrn.size()) != static_cast<qint64>(cmdrn.size())) {
         m_sError = i18n("Could not send to server.\n");
@@ -330,7 +321,7 @@ void POP3Protocol::closeConnection()
     mConnected = false;
 }
 
-Result POP3Protocol::loginAPOP(const char *challenge)
+Result POP3Protocol::loginAPOP(const char *challenge, const QString &password)
 {
     char buf[512];
     memset(buf, 0, sizeof(buf));
@@ -339,7 +330,7 @@ Result POP3Protocol::loginAPOP(const char *challenge)
     QCryptographicHash ctx(QCryptographicHash::Md5);
     // qCDebug(KPOP_LOG) << "APOP challenge: " << challenge;
     ctx.addData(QByteArray(challenge, strlen(challenge)));
-    ctx.addData(m_sPass.toLatin1());
+    ctx.addData(password.toLatin1());
 
     // Generate APOP command
     const QByteArray apop_string = "APOP " + m_sUser.toLocal8Bit() + ' ' + ctx.result().toHex();
@@ -359,7 +350,7 @@ Result POP3Protocol::loginAPOP(const char *challenge)
     return Result::fail(ERR_LOGIN_FAILED_TRY_FALLBACKS, {});
 }
 
-bool POP3Protocol::saslInteract(void *in)
+bool POP3Protocol::saslInteract(void *in, const QString &password)
 {
     qCDebug(KPOP_LOG);
     auto interact = static_cast<sasl_interact_t *>(in);
@@ -374,7 +365,7 @@ bool POP3Protocol::saslInteract(void *in)
             break;
         case SASL_CB_PASS:
             qCDebug(KPOP_LOG) << "SASL_CB_PASS: [hidden] ";
-            interact->result = strdup(m_sPass.toUtf8().constData());
+            interact->result = strdup(password.toUtf8().constData());
             interact->len = strlen(static_cast<const char *>(interact->result));
             break;
         default:
@@ -387,7 +378,7 @@ bool POP3Protocol::saslInteract(void *in)
     return true;
 }
 
-Result POP3Protocol::loginSASL()
+Result POP3Protocol::loginSASL(const QString &password)
 {
     sasl_conn_t *conn = nullptr;
     sasl_interact_t *client_interact = nullptr;
@@ -435,7 +426,7 @@ Result POP3Protocol::loginSASL()
             result = sasl_client_start(conn, sasl_list.join(u' ').toLatin1().constData(), &client_interact, &out, &outlen, &mechusing);
 
             if (result == SASL_INTERACT) {
-                if (!saslInteract(client_interact)) {
+                if (!saslInteract(client_interact, password)) {
                     closeConnection();
                     sasl_dispose(&conn);
                     return Result::fail(ERR_USER_CANCELED, QString());
@@ -468,7 +459,7 @@ Result POP3Protocol::loginSASL()
                 result = sasl_client_step(conn, msg.isEmpty() ? nullptr : msg.data(), msg.size(), &client_interact, &out, &outlen);
 
                 if (result == SASL_INTERACT) {
-                    if (!saslInteract(client_interact)) {
+                    if (!saslInteract(client_interact, password)) {
                         closeConnection();
                         sasl_dispose(&conn);
                         return Result::fail(ERR_USER_CANCELED, QString());
@@ -513,7 +504,7 @@ Result POP3Protocol::loginSASL()
     return Result::fail(ERR_LOGIN_FAILED_TRY_FALLBACKS, {});
 }
 
-Result POP3Protocol::loginPASS()
+Result POP3Protocol::loginPASS(const QString &password)
 {
     char buf[512];
 
@@ -526,7 +517,7 @@ Result POP3Protocol::loginPASS()
         return Result::fail(ERR_CANNOT_LOGIN, errorString);
     }
 
-    const QString passwordCommand = QStringLiteral("PASS ") + m_sPass;
+    const QString passwordCommand = QStringLiteral("PASS ") + password;
     if (command(passwordCommand.toLocal8Bit(), buf, sizeof(buf)) != Ok) {
         qCDebug(KPOP_LOG) << "Could not login. Bad password Sorry.";
         closeConnection();
@@ -570,7 +561,7 @@ Result POP3Protocol::startSsl()
     return Result::pass();
 }
 
-Result POP3Protocol::openConnection()
+Result POP3Protocol::openConnection(const QString &password)
 {
     Q_ASSERT(QThread::currentThread() != qApp->thread());
 
@@ -659,14 +650,14 @@ Result POP3Protocol::openConnection()
 
         if (supports_apop && m_try_apop) {
             qCDebug(KPOP_LOG) << "Trying APOP";
-            const Result retval = loginAPOP(greeting.toLatin1().data() + apop_pos);
+            const Result retval = loginAPOP(greeting.toLatin1().data() + apop_pos, password);
             if (retval.success || retval.error != ERR_LOGIN_FAILED_TRY_FALLBACKS) {
                 return retval;
             }
             m_try_apop = false;
         } else if (m_try_sasl) {
             qCDebug(KPOP_LOG) << "Trying SASL";
-            const Result retval = loginSASL();
+            const Result retval = loginSASL(password);
             if (retval.success || retval.error != ERR_LOGIN_FAILED_TRY_FALLBACKS) {
                 return retval;
             }
@@ -674,7 +665,7 @@ Result POP3Protocol::openConnection()
         } else {
             // Fall back to conventional USER/PASS scheme
             qCDebug(KPOP_LOG) << "Trying USER/PASS";
-            return loginPASS();
+            return loginPASS(password);
         }
     } while (true);
 }

@@ -11,11 +11,14 @@
 
 namespace KPOP
 {
+class LoginJobPrivate;
 class KPOP_EXPORT LoginJob : public BaseJob
 {
     Q_OBJECT
+    Q_DECLARE_PRIVATE(LoginJob)
 public:
     explicit LoginJob(Session *session);
+    void setPassword(const QString &password);
     void start() override;
 };
 }

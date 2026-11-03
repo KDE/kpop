@@ -22,7 +22,7 @@ class POP3Protocol : public QObject
 {
     Q_OBJECT
 public:
-    POP3Protocol(Pop3Settings settings, const QString &password);
+    POP3Protocol(Pop3Settings settings);
     ~POP3Protocol() override;
 
     static bool initSASL();
@@ -30,7 +30,7 @@ public:
     /**
      * Attempt to initiate a POP3 connection via a TCP socket.
      */
-    [[nodiscard]] Result openConnection();
+    [[nodiscard]] Result openConnection(const QString &password);
 
     /**
      *  Attempt to properly shut down the POP3 connection by sending
@@ -98,24 +98,24 @@ private:
     /**
      * Authenticate via APOP
      */
-    [[nodiscard]] Result loginAPOP(const char *challenge);
+    [[nodiscard]] Result loginAPOP(const char *challenge, const QString &password);
 
-    bool saslInteract(void *in);
+    bool saslInteract(void *in, const QString &password);
     /**
      * Authenticate via SASL
      */
-    [[nodiscard]] Result loginSASL();
+    [[nodiscard]] Result loginSASL(const QString &password);
     /**
      * Authenticate via traditional USER/PASS
      */
-    [[nodiscard]] Result loginPASS();
+    [[nodiscard]] Result loginPASS(const QString &password);
 
     [[nodiscard]] Result startSsl();
 
     const Pop3Settings mSettings;
     QSslSocket *const mSocket;
     unsigned short int m_iPort;
-    QString m_sServer, m_sPass, m_sUser;
+    QString m_sServer, m_sUser;
     bool m_try_apop, m_try_sasl, supports_apop;
     bool mConnected = false;
     bool mContinueAfterSslError = false;

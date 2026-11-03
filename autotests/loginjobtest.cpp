@@ -72,9 +72,10 @@ private Q_SLOTS:
         settings.setLogin(user);
         settings.setAuthenticationMethod(Pop3Settings::Clear);
 
-        KPOP::Session session(settings, password);
+        KPOP::Session session(settings);
 
         auto login = new KPOP::LoginJob(&session);
+        login->setPassword(password);
         bool result = login->exec();
 
         QCOMPARE(result, success);
@@ -93,9 +94,10 @@ private Q_SLOTS:
         settings.setLogin(QStringLiteral("user"));
         settings.setAuthenticationMethod(Pop3Settings::Clear);
 
-        KPOP::Session session(settings, QStringLiteral("password"));
+        KPOP::Session session(settings);
 
         auto login = new KPOP::LoginJob(&session);
+        login->setPassword(QStringLiteral("password"));
         QVERIFY(!login->exec());
     }
 
@@ -151,9 +153,10 @@ private Q_SLOTS:
         settings.setLogin(QStringLiteral("user"));
         settings.setAuthenticationMethod(Pop3Settings::APOP);
 
-        KPOP::Session session(settings, QStringLiteral("password"));
+        KPOP::Session session(settings);
 
         auto login = new KPOP::LoginJob(&session);
+        login->setPassword(QStringLiteral("password"));
         bool result = login->exec();
 
         QCOMPARE(result, success);
@@ -178,9 +181,10 @@ private Q_SLOTS:
         settings.setLogin(QStringLiteral("user"));
         settings.setAuthenticationMethod(Pop3Settings::Plain);
 
-        KPOP::Session session(settings, QStringLiteral("password"));
+        KPOP::Session session(settings);
 
         auto login = new KPOP::LoginJob(&session);
+        login->setPassword(QStringLiteral("password"));
         bool result = login->exec();
 
         QVERIFY(result);
