@@ -8,7 +8,6 @@
 #pragma once
 
 #include "kpop_export.h"
-#include "pop3settings.h"
 #include "sessionuiproxy.h"
 
 #include <KJob>
@@ -26,8 +25,11 @@ class KPOP_EXPORT Session : public QObject
     friend class BaseJobPrivate;
 
 public:
-    explicit Session(const Pop3Settings &settings);
+    explicit Session();
     ~Session() override;
+
+    [[nodiscard]] bool pipelining() const;
+    void setPipelining(bool value);
 
     void abortCurrentJob();
     void closeSession();

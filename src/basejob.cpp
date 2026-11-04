@@ -53,7 +53,7 @@ void BaseJobPrivate::startJob(const QString &path)
     // Important: copy the arguments into the lambda, it'll crash if you capture by reference
     QMetaObject::invokeMethod(protocol, [this, path, protocol]() {
         Q_ASSERT(QThread::currentThread() != qApp->thread());
-        const Result result = protocol->get(path);
+        const Result result = protocol->get(path, mSession->pipelining());
         disconnect(protocol, &POP3Protocol::data, this, &BaseJobPrivate::slotData);
         QMetaObject::invokeMethod(this, &BaseJobPrivate::handleJobDone, Qt::QueuedConnection, result);
     });

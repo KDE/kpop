@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "pop3settings.h"
+#include "loginjob.h"
 #include "result_p.h"
 #include <KJob>
 
@@ -16,13 +16,11 @@ class KSslErrorUiData;
 class QSslSocket;
 #define MAX_PACKET_LEN 4096
 
-class Pop3Settings;
-
 class POP3Protocol : public QObject
 {
     Q_OBJECT
 public:
-    POP3Protocol(Pop3Settings settings);
+    POP3Protocol();
     ~POP3Protocol() override;
 
     static bool initSASL();
@@ -30,7 +28,14 @@ public:
     /**
      * Attempt to initiate a POP3 connection via a TCP socket.
      */
-    [[nodiscard]] Result openConnection(const QString &password);
+    [[nodiscard]] Result openConnection(const QString &login,
+                                        const QString &password,
+                                        const QString &host,
+                                        const uint &port,
+                                        KPOP::LoginJob::AuthenticationMethod authenticationMethod,
+                                        bool useSSL,
+                                        bool useTLS,
+                                        bool useProxy);
 
     /**
      *  Attempt to properly shut down the POP3 connection by sending
@@ -42,7 +47,7 @@ public:
      * Entry point for all features
      * TODO: this could be split up!
      */
-    [[nodiscard]] Result get(const QString &command);
+    [[nodiscard]] Result get(const QString &command, const bool &pipelining);
 
     /**
      * Sets whether to continue or abort after a SSL error
@@ -98,24 +103,22 @@ private:
     /**
      * Authenticate via APOP
      */
-    [[nodiscard]] Result loginAPOP(const char *challenge, const QString &password);
+    [[nodiscard]] Result loginAPOP(const char *challenge, const QString &login, const QString &password, const QString &host);
 
-    bool saslInteract(void *in, const QString &password);
+    bool saslInteract(void *in, const QString &login, const QString &password);
     /**
      * Authenticate via SASL
      */
-    [[nodiscard]] Result loginSASL(const QString &password);
+    [[nodiscard]] Result
+    loginSASL(const QString &login, const QString &password, const QString &host, KPOP::LoginJob::AuthenticationMethod authenticationMethod);
     /**
      * Authenticate via traditional USER/PASS
      */
-    [[nodiscard]] Result loginPASS(const QString &password);
+    [[nodiscard]] Result loginPASS(const QString &login, const QString &password, const QString &host);
 
     [[nodiscard]] Result startSsl();
 
-    const Pop3Settings mSettings;
     QSslSocket *const mSocket;
-    unsigned short int m_iPort;
-    QString m_sServer, m_sUser;
     bool m_try_apop, m_try_sasl, supports_apop;
     bool mConnected = false;
     bool mContinueAfterSslError = false;

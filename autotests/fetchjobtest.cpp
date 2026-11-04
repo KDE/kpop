@@ -6,7 +6,6 @@
 
 #include "kpop/fetchjob.h"
 #include "kpop/loginjob.h"
-#include "kpop/pop3settings.h"
 #include "kpop/session.h"
 #include "kpoptest/fakeserver.h"
 
@@ -38,16 +37,14 @@ private Q_SLOTS:
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        Pop3Settings settings;
-        settings.setHost(QStringLiteral("127.0.0.1"));
-        settings.setPort(fakeServer.port());
-        settings.setLogin(QStringLiteral("user"));
-        settings.setAuthenticationMethod(Pop3Settings::Clear);
-
-        KPOP::Session session(settings);
+        KPOP::Session session;
 
         auto login = new KPOP::LoginJob(&session);
+        login->setHost(QStringLiteral("127.0.0.1"));
+        login->setPort(fakeServer.port());
+        login->setLogin(QStringLiteral("user"));
         login->setPassword(QStringLiteral("password"));
+        login->setAuthenticationMethod(KPOP::LoginJob::Clear);
         QVERIFY(login->exec());
 
         auto job = new KPOP::FetchJob(&session);
@@ -96,16 +93,14 @@ private Q_SLOTS:
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        Pop3Settings settings;
-        settings.setHost(QStringLiteral("127.0.0.1"));
-        settings.setPort(fakeServer.port());
-        settings.setLogin(QStringLiteral("user"));
-        settings.setAuthenticationMethod(Pop3Settings::Clear);
-
-        KPOP::Session session(settings);
+        KPOP::Session session;
 
         auto login = new KPOP::LoginJob(&session);
+        login->setHost(QStringLiteral("127.0.0.1"));
+        login->setPort(fakeServer.port());
+        login->setLogin(QStringLiteral("user"));
         login->setPassword(QStringLiteral("password"));
+        login->setAuthenticationMethod(KPOP::LoginJob::Clear);
         QVERIFY(login->exec());
 
         auto job = new KPOP::FetchJob(&session);
@@ -148,16 +143,14 @@ private Q_SLOTS:
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        Pop3Settings settings;
-        settings.setHost(QStringLiteral("127.0.0.1"));
-        settings.setPort(fakeServer.port());
-        settings.setLogin(QStringLiteral("user"));
-        settings.setAuthenticationMethod(Pop3Settings::Clear);
-
-        KPOP::Session session(settings);
+        KPOP::Session session;
 
         auto login = new KPOP::LoginJob(&session);
+        login->setHost(QStringLiteral("127.0.0.1"));
+        login->setPort(fakeServer.port());
+        login->setLogin(QStringLiteral("user"));
         login->setPassword(QStringLiteral("password"));
+        login->setAuthenticationMethod(KPOP::LoginJob::Clear);
         QVERIFY(login->exec());
 
         auto job = new KPOP::FetchJob(&session);

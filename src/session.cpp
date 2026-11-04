@@ -10,13 +10,12 @@
 
 #include "kpop_debug.h"
 #include "pop3protocol_p.h"
-#include "pop3settings.h"
 #include "session_p.h"
 
 using namespace KPOP;
 
-SessionPrivate::SessionPrivate(const Pop3Settings &settings)
-    : mProtocol(std::make_unique<POP3Protocol>(settings))
+SessionPrivate::SessionPrivate()
+    : mProtocol(std::make_unique<POP3Protocol>())
     , mThread(new QThread)
 {
     connect(mProtocol.get(), &POP3Protocol::sslError, this, &SessionPrivate::handleSslError, Qt::BlockingQueuedConnection);
@@ -24,8 +23,8 @@ SessionPrivate::SessionPrivate(const Pop3Settings &settings)
     mThread->start();
 }
 
-Session::Session(const Pop3Settings &settings)
-    : d(new SessionPrivate(settings))
+Session::Session()
+    : d(new SessionPrivate())
 {
     qRegisterMetaType<Result>();
 }
@@ -41,6 +40,16 @@ SessionPrivate::~SessionPrivate()
 }
 
 Session::~Session() = default;
+
+bool Session::pipelining() const
+{
+    return d->mPipelining;
+}
+
+void Session::setPipelining(const bool value)
+{
+    d->mPipelining = value;
+}
 
 void SessionPrivate::setCurrentJob(KJob *job)
 {

@@ -19,7 +19,7 @@ class SessionPrivate : public QObject
     friend class Session;
 
 public:
-    explicit SessionPrivate(const Pop3Settings &settings);
+    explicit SessionPrivate();
     ~SessionPrivate() override;
 
     // Warning: this object lives in a different thread
@@ -32,6 +32,7 @@ public:
 private:
     void handleSslError(const QSslSocket *socket);
 
+    bool mPipelining;
     std::unique_ptr<POP3Protocol> mProtocol;
     KJob *mCurrentJob = nullptr;
     std::unique_ptr<QThread> mThread;

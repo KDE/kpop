@@ -7,7 +7,6 @@
 #include "kpoptest/fakeserver.h"
 #include "kpop/listjob.h"
 #include "kpop/loginjob.h"
-#include "kpop/pop3settings.h"
 #include "kpop/session.h"
 
 #include <QTest>
@@ -36,16 +35,14 @@ private Q_SLOTS:
         fakeServer.addScenarioFromFile(QStringLiteral(TEST_DATA) + QStringLiteral("/fakeserverscenario.log"));
         fakeServer.startAndWait();
 
-        Pop3Settings settings;
-        settings.setHost(QStringLiteral("127.0.0.1"));
-        settings.setPort(fakeServer.port());
-        settings.setLogin(QStringLiteral("user"));
-        settings.setAuthenticationMethod(Pop3Settings::Clear);
-
-        KPOP::Session session(settings);
+        KPOP::Session session;
 
         auto login = new KPOP::LoginJob(&session);
+        login->setHost(QStringLiteral("127.0.0.1"));
+        login->setPort(fakeServer.port());
+        login->setLogin(QStringLiteral("user"));
         login->setPassword(QStringLiteral("password"));
+        login->setAuthenticationMethod(KPOP::LoginJob::Clear);
         QVERIFY(login->exec());
 
         auto list = new KPOP::ListJob(&session);
