@@ -107,8 +107,7 @@ private Q_SLOTS:
 
         auto job = new KPOP::DeleteJob(&session);
         job->setDeleteIds({99});
-        // QVERIFY(!job->exec());
-        // FIXME: The job should fail in this case
+        QVERIFY(!job->exec());
     }
 };
 

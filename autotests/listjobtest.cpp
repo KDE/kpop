@@ -121,8 +121,7 @@ private Q_SLOTS:
         QVERIFY(login->exec());
 
         auto job = new KPOP::ListJob(&session);
-        // QVERIFY(!job->exec());
-        // FIXME: The job should fail in this case
+        QVERIFY(!job->exec());
     }
 };
 

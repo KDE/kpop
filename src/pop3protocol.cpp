@@ -753,11 +753,14 @@ Result POP3Protocol::get(const QString &_commandString)
                 buf[bufStrLen - 2] = '\0';
                 Q_EMIT data(QByteArray(buf, bufStrLen));
             }
+        } else {
+            return Result::fail(ERR_PROTOCOL, m_sError);
         }
         qCDebug(KPOP_LOG) << "Finishing up list";
     } else if (cmd == QLatin1StringView("remove")) {
         const QStringList waitingCommands = path.split(u',');
         int activeCommands = 0;
+        Result res = Result::pass();
         QStringList::ConstIterator it = waitingCommands.begin();
         while (it != waitingCommands.end() || activeCommands > 0) {
             while (activeCommands < maxCommands && it != waitingCommands.end()) {
@@ -765,9 +768,16 @@ Result POP3Protocol::get(const QString &_commandString)
                 activeCommands++;
                 it++;
             }
-            getResponse(buf, sizeof(buf) - 1);
+            if (getResponse(buf, sizeof(buf) - 1) != Ok) {
+                if (res.success) {
+                    res = Result::fail(ERR_PROTOCOL, m_sError);
+                } else {
+                    res.errorString += QStringLiteral("\n") + m_sError;
+                }
+            }
             activeCommands--;
         }
+        return res;
     } else if (cmd == QLatin1StringView("download")) {
         const QStringList waitingCommands = path.split(u',', Qt::SkipEmptyParts);
         if (waitingCommands.isEmpty()) {
