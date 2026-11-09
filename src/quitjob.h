@@ -11,6 +11,16 @@
 
 namespace KPOP
 {
+/*!
+ * \class KPOP::QuitJob
+ * \inmodule KPOP
+ * \inheaderfile KPOP/QuitJob
+ *
+ * \brief Job to terminate a POP3 session.
+ *
+ * QuitJob sends the QUIT command to the POP3 server, committing any pending
+ * deletions and closing the connection cleanly.
+ */
 class KPOP_EXPORT QuitJob : public BaseJob
 {
     Q_OBJECT

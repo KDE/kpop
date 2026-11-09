@@ -12,12 +12,27 @@
 namespace KPOP
 {
 class BaseJobPrivate;
+
+/*!
+ * \class KPOP::BaseJob
+ * \inmodule KPOP
+ * \inheaderfile KPOP/BaseJob
+ *
+ * \brief Base class for all POP3 jobs in KPOP.
+ *
+ * BaseJob provides the common functionality and infrastructure for all asynchronous
+ * operations performed on a POP3 \l Session. It inherits from \l KJob.
+ */
 class KPOP_EXPORT BaseJob : public KJob
 {
     Q_OBJECT
     Q_DECLARE_PRIVATE(BaseJob)
 public:
     ~BaseJob() override;
+
+    /*!
+     * Returns the \l Session this job is associated with.
+     */
     [[nodiscard]] Session *session() const;
 
 protected:

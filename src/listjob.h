@@ -13,13 +13,29 @@
 namespace KPOP
 {
 class ListJobPrivate;
+
+/*!
+ * \class KPOP::ListJob
+ * \inmodule KPOP
+ * \inheaderfile KPOP/ListJob
+ *
+ * \brief Job to retrieve the list of messages and their sizes from a POP3 server.
+ *
+ * ListJob executes the LIST command on the POP3 server and returns a list of \l Pop3Message
+ * objects containing message IDs and their corresponding sizes in bytes.
+ */
 class KPOP_EXPORT ListJob : public BaseJob
 {
     Q_OBJECT
     Q_DECLARE_PRIVATE(ListJob)
 public:
     explicit ListJob(Session *session);
+
+    /*!
+     * Returns the list of messages retrieved from the POP3 server.
+     */
     [[nodiscard]] QList<Pop3Message> messageList() const;
+
     void start() override;
 };
 }

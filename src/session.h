@@ -18,6 +18,18 @@ namespace KPOP
 class SessionPrivate;
 class BaseJob;
 class BaseJobPrivate;
+
+/*!
+ * \class KPOP::Session
+ * \inmodule KPOP
+ * \inheaderfile KPOP/Session
+ *
+ * \brief Represents an active POP3 session.
+ *
+ * Session manages the underlying connection and thread for communicating with a POP3 server.
+ * Jobs such as \l LoginJob, \l ListJob, \l FetchJob, \l DeleteJob, \l UIDListJob, and \l QuitJob
+ * operate within a Session.
+ */
 class KPOP_EXPORT Session : public QObject
 {
     Q_OBJECT
@@ -28,11 +40,29 @@ public:
     explicit Session();
     ~Session() override;
 
+    /*!
+     * Returns \c true if POP3 command pipelining is enabled.
+     */
     [[nodiscard]] bool pipelining() const;
+
+    /*!
+     * Enables or disables command pipelining according to \a value.
+     */
     void setPipelining(bool value);
 
+    /*!
+     * Aborts the currently executing job if one is active.
+     */
     void abortCurrentJob();
+
+    /*!
+     * Closes the active POP3 connection.
+     */
     void closeSession();
+
+    /*!
+     * Sets the UI proxy used for handling user interaction such as SSL errors to \a proxy.
+     */
     void setUiProxy(const SessionUiProxy::Ptr &proxy);
 
 private:
