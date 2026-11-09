@@ -9,6 +9,7 @@
 
 #include "basejob_p.h"
 #include "kpop_debug.h"
+#include "pop3message.h"
 
 namespace KPOP
 {
@@ -40,7 +41,7 @@ public:
             bool idIsNumber;
             const int id = QString::fromLatin1(idString).toInt(&idIsNumber);
             if (idIsNumber) {
-                mIdList.insert(id, length);
+                mMessageList.append(Pop3Message(id, length));
             } else {
                 qCWarning(KPOP_LOG) << "Got non-integer ID as part of the LIST response, ignoring" << idString.data();
             }
@@ -49,7 +50,7 @@ public:
         }
     }
 
-    QMap<int, int> mIdList;
+    QList<Pop3Message> mMessageList;
 };
 }
 
@@ -66,9 +67,9 @@ void ListJob::start()
     d->startJob(QStringLiteral("/index"));
 }
 
-QMap<int, int> ListJob::idList() const
+QList<Pop3Message> ListJob::messageList() const
 {
     Q_D(const ListJob);
 
-    return d->mIdList;
+    return d->mMessageList;
 }

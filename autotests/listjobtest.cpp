@@ -11,8 +11,6 @@
 
 #include <QTest>
 
-using MapIntInt = QMap<int, int>;
-
 class ListJobTest : public QObject
 {
     Q_OBJECT
@@ -21,7 +19,7 @@ private Q_SLOTS:
     void testList_data()
     {
         QTest::addColumn<QList<QByteArray>>("scenario");
-        QTest::addColumn<MapIntInt>("expectedIds");
+        QTest::addColumn<QList<KPOP::Pop3Message>>("expectedMessages");
 
         QList<QByteArray> scenario;
         scenario << FakeServer::greeting() << "C: USER user"
@@ -35,11 +33,11 @@ private Q_SLOTS:
                  << "S: 3 9012"
                  << "S: .";
 
-        QMap<int, int> ids;
-        ids[1] = 1234;
-        ids[2] = 5678;
-        ids[3] = 9012;
-        QTest::newRow("multiple_messages") << scenario << ids;
+        QList<KPOP::Pop3Message> messages;
+        messages.append(KPOP::Pop3Message(1, 1234));
+        messages.append(KPOP::Pop3Message(2, 5678));
+        messages.append(KPOP::Pop3Message(3, 9012));
+        QTest::newRow("multiple_messages") << scenario << messages;
 
         scenario.clear();
         scenario << FakeServer::greeting() << "C: USER user"
@@ -49,7 +47,7 @@ private Q_SLOTS:
                  << "C: LIST"
                  << "S: +OK 0 messages"
                  << "S: .";
-        QTest::newRow("empty_list") << scenario << QMap<int, int>{};
+        QTest::newRow("empty_list") << scenario << QList<KPOP::Pop3Message>();
 
         scenario.clear();
         scenario << FakeServer::greeting() << "C: USER user"
@@ -60,15 +58,15 @@ private Q_SLOTS:
                  << "S: +OK 1 messages"
                  << "S: 1 42"
                  << "S: .";
-        ids.clear();
-        ids[1] = 42;
-        QTest::newRow("single_message") << scenario << ids;
+        messages.clear();
+        messages.append(KPOP::Pop3Message(1, 42));
+        QTest::newRow("single_message") << scenario << messages;
     }
 
     void testList()
     {
         QFETCH(QList<QByteArray>, scenario);
-        QFETCH(MapIntInt, expectedIds);
+        QFETCH(QList<KPOP::Pop3Message>, expectedMessages);
 
         FakeServer fakeServer;
         fakeServer.setScenario(scenario);
@@ -86,7 +84,7 @@ private Q_SLOTS:
 
         auto job = new KPOP::ListJob(&session);
         QVERIFY(job->exec());
-        QCOMPARE(job->idList(), expectedIds);
+        QCOMPARE(job->messageList(), expectedMessages);
 
         QVERIFY(fakeServer.isAllScenarioDone());
     }

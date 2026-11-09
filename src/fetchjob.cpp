@@ -9,6 +9,7 @@
 
 #include "basejob_p.h"
 #include "kpop_debug.h"
+#include "pop3message.h"
 #include "pop3protocol_p.h"
 #include "session_p.h"
 
@@ -56,13 +57,14 @@ FetchJob::FetchJob(Session *session)
 {
 }
 
-void FetchJob::setFetchIds(const QList<int> &ids, const QList<int> &sizes)
+void FetchJob::setFetchMessages(const QList<Pop3Message> &messages)
 {
     Q_D(FetchJob);
 
-    d->mIdsPendingDownload = ids;
-    for (int size : std::as_const(sizes)) {
-        d->mTotalBytesToDownload += size;
+    d->mIdsPendingDownload.clear();
+    for (const auto &message : std::as_const(messages)) {
+        d->mIdsPendingDownload.append(message.id());
+        d->mTotalBytesToDownload += message.size();
     }
 }
 

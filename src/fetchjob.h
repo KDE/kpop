@@ -8,6 +8,7 @@
 #pragma once
 
 #include "basejob.h"
+#include "pop3message.h"
 
 namespace KPOP
 {
@@ -18,7 +19,7 @@ class KPOP_EXPORT FetchJob : public BaseJob
     Q_DECLARE_PRIVATE(FetchJob)
 public:
     explicit FetchJob(Session *session);
-    void setFetchIds(const QList<int> &ids, const QList<int> &sizes);
+    void setFetchMessages(const QList<Pop3Message> &messages);
     void start() override;
 
 Q_SIGNALS:

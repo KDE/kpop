@@ -8,6 +8,7 @@
 #pragma once
 
 #include "basejob.h"
+#include "pop3message.h"
 
 namespace KPOP
 {
@@ -18,7 +19,7 @@ class KPOP_EXPORT ListJob : public BaseJob
     Q_DECLARE_PRIVATE(ListJob)
 public:
     explicit ListJob(Session *session);
-    QMap<int, int> idList() const;
+    [[nodiscard]] QList<Pop3Message> messageList() const;
     void start() override;
 };
 }

@@ -22,6 +22,7 @@ target_sources(
         fetchjob.cpp
         listjob.cpp
         loginjob.cpp
+        pop3message.cpp
         pop3protocol.cpp
         quitjob.cpp
         basejob.h
@@ -30,6 +31,7 @@ target_sources(
         fetchjob.h
         listjob.h
         loginjob.h
+        pop3message.h
         pop3protocol_p.h
         pop3errors.h
         quitjob.h
@@ -48,6 +50,7 @@ ecm_generate_headers(KPOP_CamelCase_HEADERS
         ListJob
         LoginJob
         Pop3Errors
+        Pop3Message
         QuitJob
         Session
         SessionUiProxy
