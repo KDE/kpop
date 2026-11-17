@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 add_library(KF6POP)
 add_library(KF6::POP ALIAS KF6POP)
+add_definitions(-DTRANSLATION_DOMAIN=\"libkpop6\")
 
 generate_export_header(KF6POP BASE_NAME kpop)
 
