@@ -41,6 +41,26 @@ public:
     ~MessageInfo();
 
     /*!
+     * Copy constructor
+     */
+    MessageInfo(const MessageInfo &other);
+
+    /*!
+     * Copy assignment operator
+     */
+    MessageInfo &operator=(const MessageInfo &other);
+
+    /*!
+     * Move constructor
+     */
+    MessageInfo(MessageInfo &&other) noexcept;
+
+    /*!
+     * Move assignment operator
+     */
+    MessageInfo &operator=(MessageInfo &&other) noexcept;
+
+    /*!
      * Returns \c true if this message has the same ID and size as \a other.
      */
     bool operator==(const MessageInfo &other) const;

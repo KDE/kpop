@@ -31,6 +31,11 @@ MessageInfo::MessageInfo(const int id, const int size)
 
 MessageInfo::~MessageInfo() = default;
 
+MessageInfo::MessageInfo(const MessageInfo &other) = default;
+MessageInfo &MessageInfo::operator=(const MessageInfo &other) = default;
+MessageInfo::MessageInfo(MessageInfo &&other) noexcept = default;
+MessageInfo &MessageInfo::operator=(MessageInfo &&other) noexcept = default;
+
 bool MessageInfo::operator==(const MessageInfo &other) const
 {
     return id() == other.id() && size() == other.size();
