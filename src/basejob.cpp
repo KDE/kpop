@@ -25,8 +25,8 @@ SessionPrivate *BaseJobPrivate::sessionInternal() const
     return mSession->d;
 }
 
-BaseJob::BaseJob(BaseJobPrivate *d)
-    : d_ptr(d)
+BaseJob::BaseJob(std::unique_ptr<BaseJobPrivate> d)
+    : d_ptr(std::move(d))
 {
     d_ptr->sessionInternal()->setCurrentJob(this);
 }

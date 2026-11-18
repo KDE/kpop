@@ -39,7 +39,7 @@ public:
 using namespace KPOP;
 
 LoginJob::LoginJob(Session *session)
-    : BaseJob(new LoginJobPrivate(this, session))
+    : BaseJob(std::make_unique<LoginJobPrivate>(this, session))
 {
 }
 

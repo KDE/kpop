@@ -53,7 +53,7 @@ public:
 using namespace KPOP;
 
 FetchJob::FetchJob(Session *session)
-    : BaseJob(new FetchJobPrivate(this, session))
+    : BaseJob(std::make_unique<FetchJobPrivate>(this, session))
 {
 }
 

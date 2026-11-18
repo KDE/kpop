@@ -13,7 +13,7 @@
 using namespace KPOP;
 
 QuitJob::QuitJob(Session *session)
-    : BaseJob(new BaseJobPrivate(this, session))
+    : BaseJob(std::make_unique<BaseJobPrivate>(this, session))
 {
 }
 

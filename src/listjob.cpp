@@ -57,7 +57,7 @@ public:
 using namespace KPOP;
 
 ListJob::ListJob(Session *session)
-    : BaseJob(new ListJobPrivate(this, session))
+    : BaseJob(std::make_unique<ListJobPrivate>(this, session))
 {
 }
 

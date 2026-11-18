@@ -27,7 +27,7 @@ public:
 using namespace KPOP;
 
 DeleteJob::DeleteJob(Session *session)
-    : BaseJob(new DeleteJobPrivate(this, session))
+    : BaseJob(std::make_unique<DeleteJobPrivate>(this, session))
 {
 }
 

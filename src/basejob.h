@@ -36,8 +36,8 @@ public:
     [[nodiscard]] Session *session() const;
 
 protected:
-    explicit BaseJob(BaseJobPrivate *d);
+    explicit BaseJob(std::unique_ptr<BaseJobPrivate> d);
 
-    BaseJobPrivate *const d_ptr;
+    std::unique_ptr<BaseJobPrivate> d_ptr;
 };
 }

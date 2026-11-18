@@ -59,7 +59,7 @@ public:
 using namespace KPOP;
 
 UIDListJob::UIDListJob(Session *session)
-    : BaseJob(new UIDListJobPrivate(this, session))
+    : BaseJob(std::make_unique<UIDListJobPrivate>(this, session))
 {
 }
 
