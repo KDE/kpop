@@ -10,7 +10,7 @@ namespace KPOP
 {
 class Pop3MessagePrivate
 {
-    friend class Pop3Message;
+public:
     int mId = 0;
     int mSize = 0;
 };
