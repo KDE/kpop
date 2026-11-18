@@ -20,7 +20,7 @@ BaseJobPrivate::BaseJobPrivate(BaseJob *q, Session *session)
 {
 }
 
-SessionPrivate *BaseJobPrivate::sessionInternal() const
+std::shared_ptr<SessionPrivate> BaseJobPrivate::sessionInternal() const
 {
     return mSession->d;
 }

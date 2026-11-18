@@ -13,14 +13,14 @@
 namespace KPOP
 {
 
-class SessionPrivate : public QObject
+class SessionPrivate
 {
-    Q_OBJECT
     friend class Session;
 
+    Q_DECLARE_PUBLIC(Session)
 public:
-    explicit SessionPrivate(QObject *parent = nullptr);
-    ~SessionPrivate() override;
+    explicit SessionPrivate(Session *q);
+    ~SessionPrivate();
 
     // Warning: this object lives in a different thread
     // Do not make direct method calls to it
@@ -28,6 +28,8 @@ public:
 
     // Sets the current BaseJob that is using the session.
     void setCurrentJob(KJob *job);
+
+    Session *const q_ptr;
 
 private:
     void handleSslError(const QSslSocket *socket);

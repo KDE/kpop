@@ -21,7 +21,7 @@ public:
     explicit BaseJobPrivate(BaseJob *q, Session *session);
     virtual ~BaseJobPrivate();
 
-    [[nodiscard]] SessionPrivate *sessionInternal() const;
+    [[nodiscard]] std::shared_ptr<SessionPrivate> sessionInternal() const;
     virtual void slotData(const QByteArray &data);
     virtual void handleJobDone(const Result &result);
     void startJob(const QString &path);
