@@ -5,7 +5,7 @@
 */
 
 #pragma once
-#include <memory>
+#include <QSharedDataPointer>
 
 #include "kpop_export.h"
 
@@ -61,6 +61,6 @@ public:
     [[nodiscard]] bool isValid() const;
 
 private:
-    std::unique_ptr<MessageInfoPrivate> d;
+    QSharedDataPointer<MessageInfoPrivate> d;
 };
 }

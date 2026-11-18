@@ -6,11 +6,11 @@
 
 #include "messageinfo.h"
 
-#include <memory>
+#include <QSharedData>
 
 namespace KPOP
 {
-class MessageInfoPrivate
+class MessageInfoPrivate : public QSharedData
 {
 public:
     int mId = 0;
@@ -18,7 +18,7 @@ public:
 };
 
 MessageInfo::MessageInfo()
-    : d(std::make_unique<MessageInfoPrivate>())
+    : d(new MessageInfoPrivate)
 {
 }
 
