@@ -6,6 +6,8 @@
 
 #include "messageinfo.h"
 
+#include <memory>
+
 namespace KPOP
 {
 class MessageInfoPrivate
@@ -16,7 +18,7 @@ public:
 };
 
 MessageInfo::MessageInfo()
-    : d(new MessageInfoPrivate())
+    : d(std::make_unique<MessageInfoPrivate>())
 {
 }
 

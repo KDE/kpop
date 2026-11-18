@@ -5,6 +5,8 @@
 */
 
 #pragma once
+#include <memory>
+
 #include "kpop_export.h"
 
 namespace KPOP
@@ -59,6 +61,6 @@ public:
     [[nodiscard]] bool isValid() const;
 
 private:
-    MessageInfoPrivate *d;
+    std::unique_ptr<MessageInfoPrivate> d;
 };
 }
