@@ -19,7 +19,7 @@ class SessionPrivate : public QObject
     friend class Session;
 
 public:
-    explicit SessionPrivate();
+    explicit SessionPrivate(QObject *parent = nullptr);
     ~SessionPrivate() override;
 
     // Warning: this object lives in a different thread

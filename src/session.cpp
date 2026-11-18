@@ -14,8 +14,9 @@
 
 using namespace KPOP;
 
-SessionPrivate::SessionPrivate()
-    : mProtocol(std::make_unique<POP3Protocol>())
+SessionPrivate::SessionPrivate(QObject *parent)
+    : QObject(parent)
+    , mProtocol(std::make_unique<POP3Protocol>())
     , mThread(new QThread)
 {
     connect(mProtocol.get(), &POP3Protocol::sslError, this, &SessionPrivate::handleSslError, Qt::BlockingQueuedConnection);
@@ -24,7 +25,7 @@ SessionPrivate::SessionPrivate()
 }
 
 Session::Session()
-    : d(new SessionPrivate())
+    : d(new SessionPrivate(this))
 {
     qRegisterMetaType<Result>();
 }
