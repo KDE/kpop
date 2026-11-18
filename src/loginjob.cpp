@@ -103,10 +103,15 @@ void LoginJob::start()
     Q_ASSERT(QThread::currentThread() == qApp->thread());
 
     POP3Protocol *protocol = d->sessionInternal()->getProtocol();
-    QMetaObject::invokeMethod(protocol, [d, protocol]() {
+    QMetaObject::invokeMethod(protocol, [this, d, protocol] {
         Q_ASSERT(QThread::currentThread() != qApp->thread());
         const Result result =
             protocol->openConnection(d->mLogin, d->mPassword, d->mHost, d->mPort, d->mAuthenticationMethod, d->mUseSSL, d->mUseTLS, d->mUseProxy);
-        QMetaObject::invokeMethod(d, &BaseJobPrivate::handleJobDone, Qt::QueuedConnection, result);
+        QMetaObject::invokeMethod(
+            this,
+            [d, result] {
+                d->handleJobDone(result);
+            },
+            Qt::QueuedConnection);
     });
 }

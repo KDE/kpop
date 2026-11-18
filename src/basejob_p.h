@@ -13,14 +13,13 @@
 
 namespace KPOP
 {
-class BaseJobPrivate : public QObject
+class BaseJobPrivate
 {
-    Q_OBJECT
     friend class BaseJob;
 
 public:
     explicit BaseJobPrivate(BaseJob *q, Session *session);
-    ~BaseJobPrivate() override;
+    virtual ~BaseJobPrivate();
 
     [[nodiscard]] SessionPrivate *sessionInternal() const;
     virtual void slotData(const QByteArray &data);

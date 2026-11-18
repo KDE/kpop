@@ -49,13 +49,20 @@ void BaseJobPrivate::startJob(const QString &path)
 {
     Q_ASSERT(QThread::currentThread() == qApp->thread());
     POP3Protocol *protocol = sessionInternal()->getProtocol();
-    connect(protocol, &POP3Protocol::data, this, &BaseJobPrivate::slotData);
+    QObject::connect(protocol, &POP3Protocol::data, q_ptr, [this](const QByteArray &data) {
+        slotData(data);
+    });
     // Important: copy the arguments into the lambda, it'll crash if you capture by reference
     QMetaObject::invokeMethod(protocol, [this, path, protocol]() {
         Q_ASSERT(QThread::currentThread() != qApp->thread());
         const Result result = protocol->get(path, mSession->pipelining());
-        disconnect(protocol, &POP3Protocol::data, this, &BaseJobPrivate::slotData);
-        QMetaObject::invokeMethod(this, &BaseJobPrivate::handleJobDone, Qt::QueuedConnection, result);
+        QObject::disconnect(protocol, &POP3Protocol::data, q_ptr, nullptr);
+        QMetaObject::invokeMethod(
+            q_ptr,
+            [this, result] {
+                handleJobDone(result);
+            },
+            Qt::QueuedConnection);
     });
 }
 

@@ -38,7 +38,7 @@ public:
     void handleJobDone(const Result &result) override
     {
         Q_Q(FetchJob);
-        disconnect(sessionInternal()->getProtocol(), &POP3Protocol::messageComplete, q, &FetchJob::slotMessageComplete);
+        QObject::disconnect(sessionInternal()->getProtocol(), &POP3Protocol::messageComplete, q, &FetchJob::slotMessageComplete);
         BaseJobPrivate::handleJobDone(result);
     }
 
