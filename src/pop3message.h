@@ -53,6 +53,11 @@ public:
      */
     [[nodiscard]] int size() const;
 
+    /*!
+     * Returns whether the id of the message is valid, i.e. "at least 1"
+     */
+    [[nodiscard]] bool isValid() const;
+
 private:
     Pop3MessagePrivate *d;
 };

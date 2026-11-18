@@ -43,4 +43,9 @@ int Pop3Message::size() const
 {
     return d->mSize;
 }
+
+bool Pop3Message::isValid() const
+{
+    return d->mId >= 1;
+}
 }
