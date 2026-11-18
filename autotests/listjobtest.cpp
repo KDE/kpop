@@ -19,7 +19,7 @@ private Q_SLOTS:
     void testList_data()
     {
         QTest::addColumn<QList<QByteArray>>("scenario");
-        QTest::addColumn<QList<KPOP::Pop3Message>>("expectedMessages");
+        QTest::addColumn<QList<KPOP::MessageInfo>>("expectedMessages");
 
         QList<QByteArray> scenario;
         scenario << FakeServer::greeting() << "C: USER user"
@@ -33,10 +33,10 @@ private Q_SLOTS:
                  << "S: 3 9012"
                  << "S: .";
 
-        QList<KPOP::Pop3Message> messages;
-        messages.append(KPOP::Pop3Message(1, 1234));
-        messages.append(KPOP::Pop3Message(2, 5678));
-        messages.append(KPOP::Pop3Message(3, 9012));
+        QList<KPOP::MessageInfo> messages;
+        messages.append(KPOP::MessageInfo(1, 1234));
+        messages.append(KPOP::MessageInfo(2, 5678));
+        messages.append(KPOP::MessageInfo(3, 9012));
         QTest::newRow("multiple_messages") << scenario << messages;
 
         scenario.clear();
@@ -47,7 +47,7 @@ private Q_SLOTS:
                  << "C: LIST"
                  << "S: +OK 0 messages"
                  << "S: .";
-        QTest::newRow("empty_list") << scenario << QList<KPOP::Pop3Message>();
+        QTest::newRow("empty_list") << scenario << QList<KPOP::MessageInfo>();
 
         scenario.clear();
         scenario << FakeServer::greeting() << "C: USER user"
@@ -59,14 +59,14 @@ private Q_SLOTS:
                  << "S: 1 42"
                  << "S: .";
         messages.clear();
-        messages.append(KPOP::Pop3Message(1, 42));
+        messages.append(KPOP::MessageInfo(1, 42));
         QTest::newRow("single_message") << scenario << messages;
     }
 
     void testList()
     {
         QFETCH(QList<QByteArray>, scenario);
-        QFETCH(QList<KPOP::Pop3Message>, expectedMessages);
+        QFETCH(QList<KPOP::MessageInfo>, expectedMessages);
 
         FakeServer fakeServer;
         fakeServer.setScenario(scenario);

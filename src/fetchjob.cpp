@@ -9,7 +9,7 @@
 
 #include "basejob_p.h"
 #include "kpop_debug.h"
-#include "pop3message.h"
+#include "messageinfo.h"
 #include "pop3protocol_p.h"
 #include "session_p.h"
 
@@ -57,7 +57,7 @@ FetchJob::FetchJob(Session *session)
 {
 }
 
-void FetchJob::setFetchMessages(const QList<Pop3Message> &messages)
+void FetchJob::setFetchMessages(const QList<MessageInfo> &messages)
 {
     Q_D(FetchJob);
 

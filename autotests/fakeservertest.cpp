@@ -48,8 +48,8 @@ private Q_SLOTS:
         auto list = new KPOP::ListJob(&session);
         QVERIFY(list->exec());
         QCOMPARE(list->messageList().size(), 2);
-        QCOMPARE(list->messageList()[0], KPOP::Pop3Message(1, 100));
-        QCOMPARE(list->messageList()[1], KPOP::Pop3Message(2, 200));
+        QCOMPARE(list->messageList()[0], KPOP::MessageInfo(1, 100));
+        QCOMPARE(list->messageList()[1], KPOP::MessageInfo(2, 200));
 
         QVERIFY(fakeServer.isAllScenarioDone());
     }

@@ -8,7 +8,7 @@
 #pragma once
 
 #include "basejob.h"
-#include "pop3message.h"
+#include "messageinfo.h"
 
 namespace KPOP
 {
@@ -21,7 +21,7 @@ class ListJobPrivate;
  *
  * \brief Job to retrieve the list of messages and their sizes from a POP3 server.
  *
- * ListJob executes the LIST command on the POP3 server and returns a list of \l Pop3Message
+ * ListJob executes the LIST command on the POP3 server and returns a list of \l MessageInfo
  * objects containing message IDs and their corresponding sizes in bytes.
  */
 class KPOP_EXPORT ListJob : public BaseJob
@@ -34,7 +34,7 @@ public:
     /*!
      * Returns the list of messages retrieved from the POP3 server.
      */
-    [[nodiscard]] QList<Pop3Message> messageList() const;
+    [[nodiscard]] QList<MessageInfo> messageList() const;
 
     void start() override;
 };

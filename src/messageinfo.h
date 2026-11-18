@@ -9,39 +9,39 @@
 
 namespace KPOP
 {
-class Pop3MessagePrivate;
+class MessageInfoPrivate;
 
 /*!
- * \class KPOP::Pop3Message
+ * \class KPOP::MessageInfo
  * \inmodule KPOP
- * \inheaderfile KPOP/Pop3Message
+ * \inheaderfile KPOP/MessageInfo
  *
  * \brief Represents metadata for a message on a POP3 server.
  *
- * Pop3Message encapsulates a message's server-assigned sequential ID and its size in bytes.
+ * MessageInfo encapsulates a message's server-assigned sequential ID and its size in bytes.
  */
-class KPOP_EXPORT Pop3Message
+class KPOP_EXPORT MessageInfo
 {
 public:
     /*!
-     * Constructs a default Pop3Message with ID 0 and size 0.
+     * Constructs a default MessageInfo with ID 0 and size 0.
      */
-    explicit Pop3Message();
+    explicit MessageInfo();
 
     /*!
-     * Constructs a Pop3Message with the given \a id and \a size in bytes.
+     * Constructs a MessageInfo with the given \a id and \a size in bytes.
      */
-    explicit Pop3Message(int id, int size);
+    explicit MessageInfo(int id, int size);
 
     /*!
-     * Destroys the Pop3Message.
+     * Destroys the MessageInfo.
      */
-    ~Pop3Message();
+    ~MessageInfo();
 
     /*!
      * Returns \c true if this message has the same ID and size as \a other.
      */
-    bool operator==(const Pop3Message &other) const;
+    bool operator==(const MessageInfo &other) const;
 
     /*!
      * Returns the message ID on the POP3 server.
@@ -59,6 +59,6 @@ public:
     [[nodiscard]] bool isValid() const;
 
 private:
-    Pop3MessagePrivate *d;
+    MessageInfoPrivate *d;
 };
 }

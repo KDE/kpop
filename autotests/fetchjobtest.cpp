@@ -48,7 +48,7 @@ private Q_SLOTS:
         QVERIFY(login->exec());
 
         auto job = new KPOP::FetchJob(&session);
-        job->setFetchMessages({KPOP::Pop3Message(1, 120)});
+        job->setFetchMessages({KPOP::MessageInfo(1, 120)});
 
         QMap<int, std::shared_ptr<KMime::Message>> receivedMessages;
         connect(job, &KPOP::FetchJob::messageFinished, this, [&receivedMessages](int id, std::shared_ptr<KMime::Message> msg) {
@@ -104,7 +104,7 @@ private Q_SLOTS:
         QVERIFY(login->exec());
 
         auto job = new KPOP::FetchJob(&session);
-        job->setFetchMessages({KPOP::Pop3Message(1, 120), KPOP::Pop3Message(2, 130)});
+        job->setFetchMessages({KPOP::MessageInfo(1, 120), KPOP::MessageInfo(2, 130)});
 
         QMap<int, std::shared_ptr<KMime::Message>> receivedMessages;
         connect(job, &KPOP::FetchJob::messageFinished, this, [&receivedMessages](int id, std::shared_ptr<KMime::Message> msg) {
@@ -154,7 +154,7 @@ private Q_SLOTS:
         QVERIFY(login->exec());
 
         auto job = new KPOP::FetchJob(&session);
-        job->setFetchMessages({KPOP::Pop3Message(99, 100)});
+        job->setFetchMessages({KPOP::MessageInfo(99, 100)});
 
         QVERIFY(!job->exec());
     }

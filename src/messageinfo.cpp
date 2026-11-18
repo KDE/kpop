@@ -4,47 +4,47 @@
    SPDX-License-Identifier: LGPL-2.0-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 */
 
-#include "pop3message.h"
+#include "messageinfo.h"
 
 namespace KPOP
 {
-class Pop3MessagePrivate
+class MessageInfoPrivate
 {
 public:
     int mId = 0;
     int mSize = 0;
 };
 
-Pop3Message::Pop3Message()
-    : d(new Pop3MessagePrivate())
+MessageInfo::MessageInfo()
+    : d(new MessageInfoPrivate())
 {
 }
 
-Pop3Message::Pop3Message(const int id, const int size)
-    : Pop3Message()
+MessageInfo::MessageInfo(const int id, const int size)
+    : MessageInfo()
 {
     d->mId = id;
     d->mSize = size;
 }
 
-Pop3Message::~Pop3Message() = default;
+MessageInfo::~MessageInfo() = default;
 
-bool Pop3Message::operator==(const Pop3Message &other) const
+bool MessageInfo::operator==(const MessageInfo &other) const
 {
     return id() == other.id() && size() == other.size();
 }
 
-int Pop3Message::id() const
+int MessageInfo::id() const
 {
     return d->mId;
 }
 
-int Pop3Message::size() const
+int MessageInfo::size() const
 {
     return d->mSize;
 }
 
-bool Pop3Message::isValid() const
+bool MessageInfo::isValid() const
 {
     return d->mId >= 1;
 }

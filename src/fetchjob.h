@@ -8,7 +8,7 @@
 #pragma once
 
 #include "basejob.h"
-#include "pop3message.h"
+#include "messageinfo.h"
 
 namespace KPOP
 {
@@ -34,7 +34,7 @@ public:
     /*!
      * Sets the list of \a messages to be fetched.
      */
-    void setFetchMessages(const QList<Pop3Message> &messages);
+    void setFetchMessages(const QList<MessageInfo> &messages);
 
     void start() override;
 
