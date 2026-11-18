@@ -28,7 +28,9 @@ private Q_SLOTS:
         scenario << FakeServer::greeting() << "C: USER user"
                  << "S: +OK user ok"
                  << "C: PASS password"
-                 << "S: +OK logged in";
+                 << "S: +OK logged in"
+                 << "C: QUIT"
+                 << "S: +OK";
         QTest::newRow("success") << QStringLiteral("user") << QStringLiteral("password") << scenario << true << 0;
 
         scenario.clear();
@@ -65,17 +67,20 @@ private Q_SLOTS:
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        KPOP::Session session;
+        KPOP::LoginJob *login;
+        {
+            KPOP::Session session;
 
-        auto login = new KPOP::LoginJob(&session);
-        login->setHost(QStringLiteral("127.0.0.1"));
-        login->setPort(fakeServer.port());
-        login->setLogin(user);
-        login->setPassword(password);
-        login->setAuthenticationMethod(KPOP::LoginJob::Clear);
-        bool result = login->exec();
+            login = new KPOP::LoginJob(&session);
+            login->setHost(QStringLiteral("127.0.0.1"));
+            login->setPort(fakeServer.port());
+            login->setLogin(user);
+            login->setPassword(password);
+            login->setAuthenticationMethod(KPOP::LoginJob::Clear);
+            const bool result = login->exec();
+            QCOMPARE(result, success);
+        } // force destruction of the session, sending a QUIT that finishes the scenario
 
-        QCOMPARE(result, success);
         if (!success) {
             QCOMPARE(login->error(), expectedError);
         } else {
@@ -129,30 +134,30 @@ private Q_SLOTS:
                 scenario << "S: +OK maildrop ready";
             } else {
                 scenario << "S: -ERR invalid credentials";
-                scenario << "C: QUIT";
-                scenario << "S: +OK";
             }
         } else {
             scenario << FakeServer::greeting();
-            scenario << "C: QUIT";
-            scenario << "S: +OK";
         }
+        scenario << "C: QUIT";
+        scenario << "S: +OK";
 
         FakeServer fakeServer;
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        KPOP::Session session;
+        {
+            KPOP::Session session;
 
-        auto login = new KPOP::LoginJob(&session);
-        login->setHost(QStringLiteral("127.0.0.1"));
-        login->setPort(fakeServer.port());
-        login->setLogin(QStringLiteral("user"));
-        login->setPassword(QStringLiteral("password"));
-        login->setAuthenticationMethod(KPOP::LoginJob::APOP);
-        bool result = login->exec();
+            auto login = new KPOP::LoginJob(&session);
+            login->setHost(QStringLiteral("127.0.0.1"));
+            login->setPort(fakeServer.port());
+            login->setLogin(QStringLiteral("user"));
+            login->setPassword(QStringLiteral("password"));
+            login->setAuthenticationMethod(KPOP::LoginJob::APOP);
+            const bool result = login->exec();
+            QCOMPARE(result, success);
+        } // force destruction of the session, sending a QUIT that finishes the scenario
 
-        QCOMPARE(result, success);
         if (success) {
             QVERIFY(fakeServer.isAllScenarioDone());
         }
@@ -162,23 +167,26 @@ private Q_SLOTS:
     {
         QList<QByteArray> scenario;
         scenario << FakeServer::greeting() << "C: AUTH PLAIN dXNlcgB1c2VyAHBhc3N3b3Jk"
-                 << "S: +OK Logged in";
+                 << "S: +OK Logged in"
+                 << "C: QUIT"
+                 << "S: +OK";
 
         FakeServer fakeServer;
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        KPOP::Session session;
+        {
+            KPOP::Session session;
 
-        auto login = new KPOP::LoginJob(&session);
-        login->setHost(QStringLiteral("127.0.0.1"));
-        login->setPort(fakeServer.port());
-        login->setLogin(QStringLiteral("user"));
-        login->setPassword(QStringLiteral("password"));
-        login->setAuthenticationMethod(KPOP::LoginJob::Plain);
-        bool result = login->exec();
-
-        QVERIFY(result);
+            auto login = new KPOP::LoginJob(&session);
+            login->setHost(QStringLiteral("127.0.0.1"));
+            login->setPort(fakeServer.port());
+            login->setLogin(QStringLiteral("user"));
+            login->setPassword(QStringLiteral("password"));
+            login->setAuthenticationMethod(KPOP::LoginJob::Plain);
+            bool result = login->exec();
+            QVERIFY(result);
+        }
         QVERIFY(fakeServer.isAllScenarioDone());
     }
 };

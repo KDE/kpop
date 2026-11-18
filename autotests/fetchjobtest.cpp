@@ -31,38 +31,42 @@ private Q_SLOTS:
                  << "S: Subject: Test Message 1"
                  << "S: "
                  << "S: Hello World!"
-                 << "S: .";
+                 << "S: ."
+                 << "C: QUIT"
+                 << "S: +OK";
 
         FakeServer fakeServer;
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        KPOP::Session session;
+        {
+            KPOP::Session session;
 
-        auto login = new KPOP::LoginJob(&session);
-        login->setHost(QStringLiteral("127.0.0.1"));
-        login->setPort(fakeServer.port());
-        login->setLogin(QStringLiteral("user"));
-        login->setPassword(QStringLiteral("password"));
-        login->setAuthenticationMethod(KPOP::LoginJob::Clear);
-        QVERIFY(login->exec());
+            auto login = new KPOP::LoginJob(&session);
+            login->setHost(QStringLiteral("127.0.0.1"));
+            login->setPort(fakeServer.port());
+            login->setLogin(QStringLiteral("user"));
+            login->setPassword(QStringLiteral("password"));
+            login->setAuthenticationMethod(KPOP::LoginJob::Clear);
+            QVERIFY(login->exec());
 
-        auto job = new KPOP::FetchJob(&session);
-        job->setFetchMessages({KPOP::MessageInfo(1, 120)});
+            auto job = new KPOP::FetchJob(&session);
+            job->setFetchMessages({KPOP::MessageInfo(1, 120)});
 
-        QMap<int, std::shared_ptr<KMime::Message>> receivedMessages;
-        connect(job, &KPOP::FetchJob::messageFinished, this, [&receivedMessages](int id, std::shared_ptr<KMime::Message> msg) {
-            receivedMessages.insert(id, msg);
-        });
+            QMap<int, std::shared_ptr<KMime::Message>> receivedMessages;
+            connect(job, &KPOP::FetchJob::messageFinished, this, [&receivedMessages](int id, std::shared_ptr<KMime::Message> msg) {
+                receivedMessages.insert(id, msg);
+            });
 
-        QVERIFY(job->exec());
-        QCOMPARE(receivedMessages.size(), 1);
-        QVERIFY(receivedMessages.contains(1));
+            QVERIFY(job->exec());
+            QCOMPARE(receivedMessages.size(), 1);
+            QVERIFY(receivedMessages.contains(1));
 
-        auto msg = receivedMessages.value(1);
-        QVERIFY(msg != nullptr);
-        QCOMPARE(msg->subject()->asUnicodeString(), QStringLiteral("Test Message 1"));
-        QCOMPARE(msg->from()->asUnicodeString(), QStringLiteral("sender@example.com"));
+            auto msg = receivedMessages.value(1);
+            QVERIFY(msg != nullptr);
+            QCOMPARE(msg->subject()->asUnicodeString(), QStringLiteral("Test Message 1"));
+            QCOMPARE(msg->from()->asUnicodeString(), QStringLiteral("sender@example.com"));
+        } // force destruction of the session, sending a QUIT that finishes the scenario
 
         QVERIFY(fakeServer.isAllScenarioDone());
     }
@@ -87,42 +91,46 @@ private Q_SLOTS:
                  << "S: Subject: Message 2"
                  << "S: "
                  << "S: Body 2"
-                 << "S: .";
+                 << "S: ."
+                 << "C: QUIT"
+                 << "S: +OK";
 
         FakeServer fakeServer;
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        KPOP::Session session;
+        {
+            KPOP::Session session;
 
-        auto login = new KPOP::LoginJob(&session);
-        login->setHost(QStringLiteral("127.0.0.1"));
-        login->setPort(fakeServer.port());
-        login->setLogin(QStringLiteral("user"));
-        login->setPassword(QStringLiteral("password"));
-        login->setAuthenticationMethod(KPOP::LoginJob::Clear);
-        QVERIFY(login->exec());
+            auto login = new KPOP::LoginJob(&session);
+            login->setHost(QStringLiteral("127.0.0.1"));
+            login->setPort(fakeServer.port());
+            login->setLogin(QStringLiteral("user"));
+            login->setPassword(QStringLiteral("password"));
+            login->setAuthenticationMethod(KPOP::LoginJob::Clear);
+            QVERIFY(login->exec());
 
-        auto job = new KPOP::FetchJob(&session);
-        job->setFetchMessages({KPOP::MessageInfo(1, 120), KPOP::MessageInfo(2, 130)});
+            auto job = new KPOP::FetchJob(&session);
+            job->setFetchMessages({KPOP::MessageInfo(1, 120), KPOP::MessageInfo(2, 130)});
 
-        QMap<int, std::shared_ptr<KMime::Message>> receivedMessages;
-        connect(job, &KPOP::FetchJob::messageFinished, this, [&receivedMessages](int id, std::shared_ptr<KMime::Message> msg) {
-            receivedMessages.insert(id, msg);
-        });
+            QMap<int, std::shared_ptr<KMime::Message>> receivedMessages;
+            connect(job, &KPOP::FetchJob::messageFinished, this, [&receivedMessages](int id, std::shared_ptr<KMime::Message> msg) {
+                receivedMessages.insert(id, msg);
+            });
 
-        QVERIFY(job->exec());
-        QCOMPARE(receivedMessages.size(), 2);
-        QVERIFY(receivedMessages.contains(1));
-        QVERIFY(receivedMessages.contains(2));
+            QVERIFY(job->exec());
+            QCOMPARE(receivedMessages.size(), 2);
+            QVERIFY(receivedMessages.contains(1));
+            QVERIFY(receivedMessages.contains(2));
 
-        auto msg1 = receivedMessages.value(1);
-        QVERIFY(msg1 != nullptr);
-        QCOMPARE(msg1->subject()->asUnicodeString(), QStringLiteral("Message 1"));
+            auto msg1 = receivedMessages.value(1);
+            QVERIFY(msg1 != nullptr);
+            QCOMPARE(msg1->subject()->asUnicodeString(), QStringLiteral("Message 1"));
 
-        auto msg2 = receivedMessages.value(2);
-        QVERIFY(msg2 != nullptr);
-        QCOMPARE(msg2->subject()->asUnicodeString(), QStringLiteral("Message 2"));
+            auto msg2 = receivedMessages.value(2);
+            QVERIFY(msg2 != nullptr);
+            QCOMPARE(msg2->subject()->asUnicodeString(), QStringLiteral("Message 2"));
+        } // force destruction of the session, sending a QUIT that finishes the scenario
 
         QVERIFY(fakeServer.isAllScenarioDone());
     }

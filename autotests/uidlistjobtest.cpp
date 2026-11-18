@@ -35,7 +35,9 @@ private Q_SLOTS:
                  << "S: 1 uid-111"
                  << "S: 2 uid-222"
                  << "S: 3 uid-333"
-                 << "S: .";
+                 << "S: ."
+                 << "C: QUIT"
+                 << "S: +OK";
 
         QMap<int, QString> uidList;
         uidList[1] = QStringLiteral("uid-111");
@@ -56,7 +58,9 @@ private Q_SLOTS:
                  << "S: +OK"
                  << "C: UIDL"
                  << "S: +OK 0 messages"
-                 << "S: .";
+                 << "S: ."
+                 << "C: QUIT"
+                 << "S: +OK";
         QTest::newRow("empty_uids") << scenario << QMap<int, QString>{} << QMap<QString, int>{};
     }
 
@@ -70,18 +74,21 @@ private Q_SLOTS:
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        KPOP::Session session;
+        KPOP::UIDListJob *job;
+        {
+            KPOP::Session session;
 
-        auto login = new KPOP::LoginJob(&session);
-        login->setHost(QStringLiteral("127.0.0.1"));
-        login->setPort(fakeServer.port());
-        login->setLogin(QStringLiteral("user"));
-        login->setPassword(QStringLiteral("password"));
-        login->setAuthenticationMethod(KPOP::LoginJob::Clear);
-        QVERIFY(login->exec());
+            auto login = new KPOP::LoginJob(&session);
+            login->setHost(QStringLiteral("127.0.0.1"));
+            login->setPort(fakeServer.port());
+            login->setLogin(QStringLiteral("user"));
+            login->setPassword(QStringLiteral("password"));
+            login->setAuthenticationMethod(KPOP::LoginJob::Clear);
+            QVERIFY(login->exec());
 
-        auto job = new KPOP::UIDListJob(&session);
-        QVERIFY(job->exec());
+            job = new KPOP::UIDListJob(&session);
+            QVERIFY(job->exec());
+        } // force destruction of the session, sending a QUIT that finishes the scenario
         QCOMPARE(job->uidList(), expectedUidList);
         QCOMPARE(job->idList(), expectedIdList);
 
@@ -96,7 +103,9 @@ private Q_SLOTS:
                  << "C: PASS password"
                  << "S: +OK"
                  << "C: UIDL"
-                 << "S: -ERR invalid state";
+                 << "S: -ERR invalid state"
+                 << "C: QUIT"
+                 << "S: +OK";
 
         FakeServer fakeServer;
         fakeServer.setScenario(scenario);

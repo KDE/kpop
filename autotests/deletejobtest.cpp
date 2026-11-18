@@ -28,7 +28,9 @@ private Q_SLOTS:
                  << "C: PASS password"
                  << "S: +OK"
                  << "C: DELE 1"
-                 << "S: +OK message deleted";
+                 << "S: +OK message deleted"
+                 << "C: QUIT"
+                 << "S: +OK";
 
         QTest::newRow("single_message") << scenario << QList<int>{1};
 
@@ -42,7 +44,9 @@ private Q_SLOTS:
                  << "C: DELE 2"
                  << "S: +OK 2 deleted"
                  << "C: DELE 3"
-                 << "S: +OK 3 deleted";
+                 << "S: +OK 3 deleted"
+                 << "C: QUIT"
+                 << "S: +OK";
 
         QTest::newRow("multiple_messages") << scenario << QList<int>{1, 2, 3};
     }
@@ -56,21 +60,24 @@ private Q_SLOTS:
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        KPOP::Session session;
+        {
+            KPOP::Session session;
 
-        auto login = new KPOP::LoginJob(&session);
-        login->setHost(QStringLiteral("127.0.0.1"));
-        login->setPort(fakeServer.port());
-        login->setLogin(QStringLiteral("user"));
-        login->setPassword(QStringLiteral("password"));
-        login->setAuthenticationMethod(KPOP::LoginJob::Clear);
-        QVERIFY(login->exec());
+            auto login = new KPOP::LoginJob(&session);
+            login->setHost(QStringLiteral("127.0.0.1"));
+            login->setPort(fakeServer.port());
+            login->setLogin(QStringLiteral("user"));
+            login->setPassword(QStringLiteral("password"));
+            login->setAuthenticationMethod(KPOP::LoginJob::Clear);
+            QVERIFY(login->exec());
 
-        auto job = new KPOP::DeleteJob(&session);
-        job->setDeleteIds(deleteIds);
-        QVERIFY(job->exec());
-        QCOMPARE(job->deletedIDs(), deleteIds);
+            auto job = new KPOP::DeleteJob(&session);
+            job->setDeleteIds(deleteIds);
+            QVERIFY(job->exec());
+            QCOMPARE(job->deletedIDs(), deleteIds);
+        } // force destruction of the session, sending a QUIT that finishes the scenario
 
+        fakeServer.quit();
         QVERIFY(fakeServer.isAllScenarioDone());
     }
 

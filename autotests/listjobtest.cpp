@@ -31,7 +31,9 @@ private Q_SLOTS:
                  << "S: 1 1234"
                  << "S: 2 5678"
                  << "S: 3 9012"
-                 << "S: .";
+                 << "S: ."
+                 << "C: QUIT"
+                 << "S: +OK";
 
         QList<KPOP::MessageInfo> messages;
         messages.append(KPOP::MessageInfo(1, 1234));
@@ -46,7 +48,9 @@ private Q_SLOTS:
                  << "S: +OK"
                  << "C: LIST"
                  << "S: +OK 0 messages"
-                 << "S: .";
+                 << "S: ."
+                 << "C: QUIT"
+                 << "S: +OK";
         QTest::newRow("empty_list") << scenario << QList<KPOP::MessageInfo>();
 
         scenario.clear();
@@ -57,7 +61,9 @@ private Q_SLOTS:
                  << "C: LIST"
                  << "S: +OK 1 messages"
                  << "S: 1 42"
-                 << "S: .";
+                 << "S: ."
+                 << "C: QUIT"
+                 << "S: +OK";
         messages.clear();
         messages.append(KPOP::MessageInfo(1, 42));
         QTest::newRow("single_message") << scenario << messages;
@@ -72,19 +78,21 @@ private Q_SLOTS:
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        KPOP::Session session;
+        {
+            KPOP::Session session;
 
-        auto login = new KPOP::LoginJob(&session);
-        login->setHost(QStringLiteral("127.0.0.1"));
-        login->setPort(fakeServer.port());
-        login->setLogin(QStringLiteral("user"));
-        login->setPassword(QStringLiteral("password"));
-        login->setAuthenticationMethod(KPOP::LoginJob::Clear);
-        QVERIFY(login->exec());
+            auto login = new KPOP::LoginJob(&session);
+            login->setHost(QStringLiteral("127.0.0.1"));
+            login->setPort(fakeServer.port());
+            login->setLogin(QStringLiteral("user"));
+            login->setPassword(QStringLiteral("password"));
+            login->setAuthenticationMethod(KPOP::LoginJob::Clear);
+            QVERIFY(login->exec());
 
-        auto job = new KPOP::ListJob(&session);
-        QVERIFY(job->exec());
-        QCOMPARE(job->messageList(), expectedMessages);
+            auto job = new KPOP::ListJob(&session);
+            QVERIFY(job->exec());
+            QCOMPARE(job->messageList(), expectedMessages);
+        } // force destruction of the session, sending a QUIT that finishes the scenario
 
         QVERIFY(fakeServer.isAllScenarioDone());
     }
@@ -97,7 +105,9 @@ private Q_SLOTS:
                  << "C: PASS password"
                  << "S: +OK"
                  << "C: LIST"
-                 << "S: -ERR mailbox locked";
+                 << "S: -ERR mailbox locked"
+                 << "C: QUIT"
+                 << "S: +OK";
 
         FakeServer fakeServer;
         fakeServer.setScenario(scenario);

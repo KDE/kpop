@@ -35,22 +35,25 @@ private Q_SLOTS:
         fakeServer.addScenarioFromFile(QStringLiteral(TEST_DATA) + QStringLiteral("/fakeserverscenario.log"));
         fakeServer.startAndWait();
 
-        KPOP::Session session;
+        {
+            KPOP::Session session;
 
-        auto login = new KPOP::LoginJob(&session);
-        login->setHost(QStringLiteral("127.0.0.1"));
-        login->setPort(fakeServer.port());
-        login->setLogin(QStringLiteral("user"));
-        login->setPassword(QStringLiteral("password"));
-        login->setAuthenticationMethod(KPOP::LoginJob::Clear);
-        QVERIFY(login->exec());
+            auto login = new KPOP::LoginJob(&session);
+            login->setHost(QStringLiteral("127.0.0.1"));
+            login->setPort(fakeServer.port());
+            login->setLogin(QStringLiteral("user"));
+            login->setPassword(QStringLiteral("password"));
+            login->setAuthenticationMethod(KPOP::LoginJob::Clear);
+            QVERIFY(login->exec());
 
-        auto list = new KPOP::ListJob(&session);
-        QVERIFY(list->exec());
-        QCOMPARE(list->messageList().size(), 2);
-        QCOMPARE(list->messageList()[0], KPOP::MessageInfo(1, 100));
-        QCOMPARE(list->messageList()[1], KPOP::MessageInfo(2, 200));
+            auto list = new KPOP::ListJob(&session);
+            QVERIFY(list->exec());
+            QCOMPARE(list->messageList().size(), 2);
+            QCOMPARE(list->messageList()[0], KPOP::MessageInfo(1, 100));
+            QCOMPARE(list->messageList()[1], KPOP::MessageInfo(2, 200));
+        } // force destruction of the session, sending a QUIT that finishes the scenario
 
+        fakeServer.quit();
         QVERIFY(fakeServer.isAllScenarioDone());
     }
 };
