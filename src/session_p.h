@@ -34,7 +34,7 @@ public:
 private:
     void handleSslError(const QSslSocket *socket);
 
-    bool mPipelining;
+    bool mPipelining = false;
     std::unique_ptr<POP3Protocol> mProtocol;
     KJob *mCurrentJob = nullptr;
     std::unique_ptr<QThread> mThread;
