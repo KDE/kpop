@@ -4,8 +4,10 @@
    SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "kpop/quitjob.h"
+#include <klocalizedstring.h>
+
 #include "kpop/loginjob.h"
+#include "kpop/quitjob.h"
 #include "kpop/session.h"
 #include "kpoptest/fakeserver.h"
 
@@ -16,6 +18,11 @@ class QuitJobTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void testInit()
+    {
+        i18n("QuitJobTest"); // Since i18n is lazy-initialized, make sure it does not get init in another thread (avoids some warnings)
+    }
+
     void testQuit()
     {
         QList<QByteArray> scenario;

@@ -4,9 +4,11 @@
    SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "kpop/uidlistjob.h"
+#include <klocalizedstring.h>
+
 #include "kpop/loginjob.h"
 #include "kpop/session.h"
+#include "kpop/uidlistjob.h"
 #include "kpoptest/fakeserver.h"
 
 #include <QTest>
@@ -19,6 +21,11 @@ class UIDListJobTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void testInit()
+    {
+        i18n("UIDListJobTest"); // Since i18n is lazy-initialized, make sure it does not get init in another thread (avoids some warnings)
+    }
+
     void testUIDList_data()
     {
         QTest::addColumn<QList<QByteArray>>("scenario");

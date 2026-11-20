@@ -4,6 +4,8 @@
    SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+#include <klocalizedstring.h>
+
 #include "kpop/fetchjob.h"
 #include "kpop/loginjob.h"
 #include "kpop/session.h"
@@ -17,6 +19,11 @@ class FetchJobTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void testInit()
+    {
+        i18n("FetchJobTest"); // Since i18n is lazy-initialized, make sure it does not get init in another thread (avoids some warnings)
+    }
+
     void testFetchSingleMessage()
     {
         QList<QByteArray> scenario;

@@ -4,10 +4,12 @@
    SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "kpoptest/fakeserver.h"
+#include <klocalizedstring.h>
+
 #include "kpop/listjob.h"
 #include "kpop/loginjob.h"
 #include "kpop/session.h"
+#include "kpoptest/fakeserver.h"
 
 #include <QTest>
 
@@ -16,6 +18,11 @@ class FakeServerTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void testInit()
+    {
+        i18n("FakeServerTest"); // Since i18n is lazy-initialized, make sure it does not get init in another thread (avoids some warnings)
+    }
+
     void testServerStartup()
     {
         FakeServer fakeServer;

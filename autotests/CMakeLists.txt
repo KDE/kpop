@@ -6,6 +6,8 @@ include(ECMMarkAsTest)
 
 add_subdirectory(kpoptest)
 
+add_definitions(-DTRANSLATION_DOMAIN=\"libkpop6test\")
+
 macro(KPOP_UNIT_TESTS)
     foreach(_testname ${ARGN})
         add_executable(${_testname} ${_testname}.cpp)

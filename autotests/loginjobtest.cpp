@@ -4,6 +4,8 @@
    SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+#include <klocalizedstring.h>
+
 #include "kpop/loginjob.h"
 #include "kpop/pop3errors.h"
 #include "kpop/session.h"
@@ -16,6 +18,11 @@ class LoginJobTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void testInit()
+    {
+        i18n("LoginJobTest"); // Since i18n is lazy-initialized, make sure it does not get init in another thread (avoids some warnings)
+    }
+
     void testUserPassLogin_data()
     {
         QTest::addColumn<QString>("user");

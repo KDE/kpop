@@ -4,6 +4,8 @@
    SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+#include <klocalizedstring.h>
+
 #include "kpop/listjob.h"
 #include "kpop/loginjob.h"
 #include "kpop/session.h"
@@ -16,6 +18,11 @@ class ListJobTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void testInit()
+    {
+        i18n("ListJobTest"); // Since i18n is lazy-initialized, make sure it does not get init in another thread (avoids some warnings)
+    }
+
     void testList_data()
     {
         QTest::addColumn<QList<QByteArray>>("scenario");
