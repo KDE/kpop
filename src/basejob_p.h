@@ -15,8 +15,6 @@ namespace KPOP
 {
 class BaseJobPrivate
 {
-    friend class BaseJob;
-
 public:
     explicit BaseJobPrivate(BaseJob *q, Session *session);
     virtual ~BaseJobPrivate();
