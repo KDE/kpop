@@ -37,7 +37,7 @@ class KPOP_EXPORT Session : public QObject
     friend class BaseJobPrivate;
 
 public:
-    explicit Session();
+    explicit Session(QObject *parent = nullptr);
     ~Session() override;
 
     /*!

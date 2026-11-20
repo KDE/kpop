@@ -31,8 +31,9 @@ SessionPrivate::SessionPrivate(Session *q)
     mThread->start();
 }
 
-Session::Session()
-    : d(std::make_shared<SessionPrivate>(this))
+Session::Session(QObject *parent)
+    : QObject(parent)
+    , d(std::make_shared<SessionPrivate>(this))
 {
     qRegisterMetaType<Result>();
 }
