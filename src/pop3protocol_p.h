@@ -11,6 +11,7 @@
 #include "loginjob.h"
 #include "result_p.h"
 #include <KJob>
+#include <sasl/sasl.h>
 
 class KSslErrorUiData;
 class QSslSocket;
@@ -105,7 +106,7 @@ private:
      */
     [[nodiscard]] Result loginAPOP(const char *challenge, const QString &login, const QString &password, const QString &host);
 
-    bool saslInteract(void *in, const QString &login, const QString &password);
+    bool saslInteract(void *in, const QByteArray &login, const QByteArray &password);
     /**
      * Authenticate via SASL
      */

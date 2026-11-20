@@ -339,9 +339,8 @@ Result POP3Protocol::loginAPOP(const char *challenge, const QString &login, cons
                              m_sError));
 }
 
-bool POP3Protocol::saslInteract(void *in, const QString &login, const QString &password)
+bool POP3Protocol::saslInteract(void *in, const QByteArray &login, const QByteArray &password)
 {
-    qCDebug(KPOP_LOG);
     auto interact = static_cast<sasl_interact_t *>(in);
     while (interact->id != SASL_CB_LIST_END) {
         qCDebug(KPOP_LOG) << "SASL_INTERACT id: " << interact->id;
@@ -349,13 +348,13 @@ bool POP3Protocol::saslInteract(void *in, const QString &login, const QString &p
         case SASL_CB_USER:
         case SASL_CB_AUTHNAME:
             qCDebug(KPOP_LOG) << "SASL_CB_[USER|AUTHNAME]: " << login;
-            interact->result = strdup(login.toUtf8().constData());
-            interact->len = strlen(static_cast<const char *>(interact->result));
+            interact->result = login.constData();
+            interact->len = login.size();
             break;
         case SASL_CB_PASS:
             qCDebug(KPOP_LOG) << "SASL_CB_PASS: [hidden] ";
-            interact->result = strdup(password.toUtf8().constData());
-            interact->len = strlen(static_cast<const char *>(interact->result));
+            interact->result = password.constData();
+            interact->len = password.size();
             break;
         default:
             interact->result = nullptr;
@@ -367,8 +366,12 @@ bool POP3Protocol::saslInteract(void *in, const QString &login, const QString &p
     return true;
 }
 
-Result POP3Protocol::loginSASL(const QString &login, const QString &password, const QString &host, const LoginJob::AuthenticationMethod authenticationMethod)
+Result
+POP3Protocol::loginSASL(const QString &loginStr, const QString &passwordStr, const QString &host, const LoginJob::AuthenticationMethod authenticationMethod)
 {
+    const auto login = loginStr.toUtf8();
+    const auto password = passwordStr.toUtf8();
+
     sasl_conn_t *conn = nullptr;
     sasl_interact_t *client_interact = nullptr;
     const char *out = nullptr;
