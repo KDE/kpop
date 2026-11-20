@@ -53,6 +53,6 @@ int MessageInfo::size() const
 
 bool MessageInfo::isValid() const
 {
-    return d->mId >= 1;
+    return d->mId >= 1 && d->mSize >= 0;
 }
 }
