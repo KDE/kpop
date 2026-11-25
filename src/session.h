@@ -66,6 +66,6 @@ public:
     void setUiProxy(const SessionUiProxy::Ptr &proxy);
 
 private:
-    std::shared_ptr<SessionPrivate> d;
+    std::unique_ptr<SessionPrivate> d;
 };
 }

@@ -33,7 +33,7 @@ SessionPrivate::SessionPrivate(Session *q)
 
 Session::Session(QObject *parent)
     : QObject(parent)
-    , d(std::make_shared<SessionPrivate>(this))
+    , d(std::make_unique<SessionPrivate>(this))
 {
     qRegisterMetaType<Result>();
 }
