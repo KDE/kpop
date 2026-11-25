@@ -170,6 +170,7 @@ private Q_SLOTS:
         }
     }
 
+#ifndef Q_OS_WIN // SASL windows packaging being broken, the lib considers "PLAIN" as a non-supported authentication mechanism
     void testSaslLogin()
     {
         QList<QByteArray> scenario;
@@ -196,6 +197,7 @@ private Q_SLOTS:
         }
         QVERIFY(fakeServer.isAllScenarioDone());
     }
+#endif // !Q_OS_WIN
 };
 
 QTEST_GUILESS_MAIN(LoginJobTest)
