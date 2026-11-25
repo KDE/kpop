@@ -1,0 +1,19 @@
+fancyname: KPOP
+maintainer:
+description: A job-based API for interacting with POP servers
+tier: 3
+type: functional
+platforms:
+    - name: Linux
+    - name: FreeBSD
+    - name: Windows
+    - name: macOS
+portingAid: false
+deprecated: false
+release: false
+libraries:
+    - cmake: "KF6::POP"
+cmakename: KF6POP
+
+public_lib: true
+group: Frameworks

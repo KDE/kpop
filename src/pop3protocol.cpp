@@ -1,0 +1,846 @@
+/*
+ * SPDX-FileCopyrightText: 1999-2001 Alex Zepeda <zipzippy@sonic.net>
+ * SPDX-FileCopyrightText: 2001-2002 Michael Haeckel <haeckel@kde.org>
+ * All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ *
+ */
+#include "loginjob.h"
+#include "pop3errors.h"
+#include "pop3protocol_p.h"
+
+extern "C" {
+#include <sasl/sasl.h>
+}
+
+#include "kpop_debug.h"
+#include <QByteArray>
+#include <QCoreApplication>
+#include <QFile>
+#include <QNetworkProxy>
+#include <QRegularExpression>
+
+#include <KLocalizedString>
+
+#include <QSslCipher>
+#include <QSslSocket>
+#include <QThread>
+#include <cstring>
+
+#define GREETING_BUF_LEN 1024
+#define MAX_RESPONSE_LEN 512
+#define MAX_COMMANDS 10
+
+using namespace KPOP;
+
+static const int s_connectTimeout = 20 * 1000; // 20 sec
+
+static const sasl_callback_t callbacks[] = {
+    {SASL_CB_ECHOPROMPT, nullptr, nullptr},
+    {SASL_CB_NOECHOPROMPT, nullptr, nullptr},
+    {SASL_CB_GETREALM, nullptr, nullptr},
+    {SASL_CB_USER, nullptr, nullptr},
+    {SASL_CB_AUTHNAME, nullptr, nullptr},
+    {SASL_CB_PASS, nullptr, nullptr},
+    {SASL_CB_CANON_USER, nullptr, nullptr},
+    {SASL_CB_LIST_END, nullptr, nullptr},
+};
+
+bool POP3Protocol::initSASL() // static
+{
+#ifdef Q_OS_WIN32 // krazy:exclude=cpp
+#if 0
+    QByteArray libInstallPath(QFile::encodeName(QDir::toNativeSeparators(KGlobal::dirs()->installPath("lib") + QLatin1StringView("sasl2"))));
+    QByteArray configPath(QFile::encodeName(QDir::toNativeSeparators(KGlobal::dirs()->installPath("config") + QLatin1StringView("sasl2"))));
+    if (sasl_set_path(SASL_PATH_TYPE_PLUGIN, libInstallPath.data()) != SASL_OK
+        || sasl_set_path(SASL_PATH_TYPE_CONFIG, configPath.data()) != SASL_OK) {
+        fprintf(stderr, "SASL path initialization failed!\n");
+        return false;
+    }
+#endif
+#endif
+
+    if (sasl_client_init(nullptr) != SASL_OK) {
+        fprintf(stderr, "SASL library initialization failed!\n");
+        return false;
+    }
+    return true;
+}
+
+POP3Protocol::POP3Protocol()
+    : mSocket(new QSslSocket(this))
+{
+    qCDebug(KPOP_LOG);
+    // m_cmd = CMD_NONE;
+    supports_apop = false;
+    m_try_apop = true;
+    m_try_sasl = true;
+    readBufferLen = 0;
+}
+
+POP3Protocol::~POP3Protocol()
+{
+    qCDebug(KPOP_LOG);
+    closeConnection();
+
+    sasl_done();
+}
+
+qint64 POP3Protocol::myRead(void *data, qint64 len)
+{
+    if (readBufferLen) {
+        qint64 copyLen = (len < readBufferLen) ? len : readBufferLen;
+        memcpy(data, readBuffer, copyLen);
+        readBufferLen -= copyLen;
+        if (readBufferLen) {
+            memmove(readBuffer, &readBuffer[copyLen], readBufferLen);
+        }
+        return copyLen;
+    }
+    if (!mSocket->bytesAvailable()) {
+        mSocket->waitForReadyRead(600 * 1000);
+    }
+    return mSocket->read(static_cast<char *>(data), len);
+}
+
+qint64 POP3Protocol::myReadLine(char *data, qint64 len)
+{
+    qint64 copyLen = 0;
+    while (true) {
+        while (copyLen < readBufferLen && readBuffer[copyLen] != '\n') {
+            copyLen++;
+        }
+        if (copyLen < readBufferLen || copyLen == len) {
+            copyLen++;
+            memcpy(data, readBuffer, copyLen);
+            data[copyLen] = '\0';
+            readBufferLen -= copyLen;
+            if (readBufferLen) {
+                memmove(readBuffer, &readBuffer[copyLen], readBufferLen);
+            }
+            return copyLen;
+        }
+        if (!mSocket->bytesAvailable()) {
+            mSocket->waitForReadyRead(600 * 1000);
+        }
+        qint64 readLen = mSocket->read(&readBuffer[readBufferLen], len - readBufferLen);
+        readBufferLen += readLen;
+        if (readLen <= 0) {
+            data[0] = '\0';
+            return 0;
+        }
+    }
+}
+
+POP3Protocol::Resp POP3Protocol::getResponse(char *r_buf, unsigned int r_len)
+{
+    char *buf = nullptr;
+    unsigned int recv_len = 0;
+    // fd_set FDs;
+
+    // Give the buffer the appropriate size
+    r_len = r_len ? r_len : MAX_RESPONSE_LEN;
+
+    buf = new char[r_len];
+
+    // Clear out the buffer
+    memset(buf, 0, r_len);
+    myReadLine(buf, r_len - 1);
+    // qCDebug(KPOP_LOG) << "S:" << buf;
+
+    // This is really a funky crash waiting to happen if something isn't
+    // null terminated.
+    recv_len = strlen(buf);
+
+    /*
+     *   From rfc1939:
+     *
+     *   Responses in the POP3 consist of a status indicator and a keyword
+     *   possibly followed by additional information.  All responses are
+     *   terminated by a CRLF pair.  Responses may be up to 512 characters
+     *   long, including the terminating CRLF.  There are currently two status
+     *   indicators: positive ("+OK") and negative ("-ERR").  Servers MUST
+     *   send the "+OK" and "-ERR" in upper case.
+     */
+
+    if (strncmp(buf, "+OK", 3) == 0) {
+        if (r_buf && r_len) {
+            memcpy(r_buf, (buf[3] == ' ' ? buf + 4 : buf + 3), qMin(r_len, (buf[3] == ' ' ? recv_len - 4 : recv_len - 3)));
+        }
+
+        delete[] buf;
+
+        return Ok;
+    } else if (strncmp(buf, "-ERR", 4) == 0) {
+        if (r_buf && r_len) {
+            memcpy(r_buf, (buf[4] == ' ' ? buf + 5 : buf + 4), qMin(r_len, (buf[4] == ' ' ? recv_len - 5 : recv_len - 4)));
+        }
+
+        QString serverMsg = QString::fromLatin1(buf).mid(5).trimmed();
+
+        m_sError = i18n("The server said: \"%1\"", serverMsg);
+
+        delete[] buf;
+
+        return Err;
+    } else if (strncmp(buf, "+ ", 2) == 0) {
+        if (r_buf && r_len) {
+            memcpy(r_buf, buf + 2, qMin(r_len, recv_len - 4));
+            r_buf[qMin(r_len - 1, recv_len - 4)] = '\0';
+        }
+
+        delete[] buf;
+
+        return Cont;
+    } else {
+        qCDebug(KPOP_LOG) << "Invalid POP3 response received!";
+
+        if (r_buf && r_len) {
+            memcpy(r_buf, buf, qMin(r_len, recv_len));
+        }
+
+        if (!*buf) {
+            m_sError = i18n("The server terminated the connection.");
+        } else {
+            m_sError = i18n("Invalid response from server:\n\"%1\"", QLatin1StringView(buf));
+        }
+
+        delete[] buf;
+
+        return Invalid;
+    }
+}
+
+bool POP3Protocol::sendCommand(const QByteArray &cmd)
+{
+    Q_ASSERT(QThread::currentThread() != qApp->thread());
+
+    /*
+     *   From rfc1939:
+     *
+     *   Commands in the POP3 consist of a case-insensitive keyword, possibly
+     *   followed by one or more arguments.  All commands are terminated by a
+     *   CRLF pair.  Keywords and arguments consist of printable ASCII
+     *   characters.  Keywords and arguments are each separated by a single
+     *   SPACE character.  Keywords are three or four characters long. Each
+     *   argument may be up to 40 characters long.
+     */
+
+    if (mSocket->state() != QAbstractSocket::ConnectedState) {
+        return false;
+    }
+
+    QByteArray cmdrn = cmd + "\r\n";
+
+    // Now actually write the command to the socket
+    if (mSocket->write(cmdrn.data(), cmdrn.size()) != static_cast<qint64>(cmdrn.size())) {
+        m_sError = i18n("Could not send to server.\n");
+        return false;
+    }
+    if (mSocket->waitForBytesWritten(-1)) {
+        m_sError = i18n("Could not send to server.\n");
+        return false;
+    }
+    mSocket->flush(); // this is supposed to get the data on the wire faster
+
+    return mSocket->state() == QAbstractSocket::ConnectedState;
+}
+
+POP3Protocol::Resp POP3Protocol::command(const QByteArray &cmd, char *recv_buf, unsigned int len)
+{
+    sendCommand(cmd);
+    return getResponse(recv_buf, len);
+}
+
+static bool useSASL(const LoginJob::AuthenticationMethod &method)
+{
+    switch (method) {
+    case LoginJob::Plain:
+    case LoginJob::Login:
+    case LoginJob::CramMD5:
+    case LoginJob::DigestMD5:
+    case LoginJob::NTLM:
+    case LoginJob::GSSAPI:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static QString saslAuthTypeString(const LoginJob::AuthenticationMethod &method)
+{
+    switch (method) {
+    case LoginJob::Login:
+        return QStringLiteral("LOGIN");
+    case LoginJob::Plain:
+        return QStringLiteral("PLAIN");
+    case LoginJob::CramMD5:
+        return QStringLiteral("CRAM-MD5");
+    case LoginJob::DigestMD5:
+        return QStringLiteral("DIGEST-MD5");
+    case LoginJob::GSSAPI:
+        return QStringLiteral("GSSAPI");
+    case LoginJob::NTLM:
+        return QStringLiteral("NTLM");
+    case LoginJob::Clear:
+        return QStringLiteral("USER");
+    case LoginJob::APOP:
+        return QStringLiteral("APOP");
+    default:
+        break;
+    }
+    return {};
+}
+
+void POP3Protocol::closeConnection()
+{
+    Q_ASSERT(QThread::currentThread() != qApp->thread());
+
+    if (!mConnected) {
+        return;
+    }
+
+    // Send a QUIT and wait for a response.
+    // We don't care if it's positive or negative.
+    command("QUIT");
+
+    mSocket->disconnectFromHost();
+    if (mSocket->state() != QAbstractSocket::UnconnectedState) {
+        mSocket->waitForDisconnected(-1); // wait for unsent data to be sent
+    }
+    mSocket->close();
+
+    readBufferLen = 0;
+    mConnected = false;
+}
+
+Result POP3Protocol::loginAPOP(const char *challenge, const QString &login, const QString &password, const QString &host)
+{
+    char buf[512];
+    memset(buf, 0, sizeof(buf));
+
+    // Generate digest
+    QCryptographicHash ctx(QCryptographicHash::Md5);
+    // qCDebug(KPOP_LOG) << "APOP challenge: " << challenge;
+    ctx.addData(QByteArray(challenge, strlen(challenge)));
+    ctx.addData(password.toLatin1());
+
+    // Generate APOP command
+    const QByteArray apop_string = "APOP " + login.toLocal8Bit() + ' ' + ctx.result().toHex();
+    if (command(apop_string, buf, sizeof(buf)) == Ok) {
+        return Result::pass();
+    }
+
+    closeConnection();
+    return Result::fail(ERR_CANNOT_LOGIN,
+                        i18n("Login via APOP failed. The server %1 may not support APOP, although it claims to support it, or the password may be wrong.\n\n%2",
+                             host,
+                             m_sError));
+}
+
+bool POP3Protocol::saslInteract(void *in, const QByteArray &login, const QByteArray &password)
+{
+    auto interact = static_cast<sasl_interact_t *>(in);
+    while (interact->id != SASL_CB_LIST_END) {
+        qCDebug(KPOP_LOG) << "SASL_INTERACT id: " << interact->id;
+        switch (interact->id) {
+        case SASL_CB_USER:
+        case SASL_CB_AUTHNAME:
+            qCDebug(KPOP_LOG) << "SASL_CB_[USER|AUTHNAME]: " << login;
+            interact->result = login.constData();
+            interact->len = login.size();
+            break;
+        case SASL_CB_PASS:
+            qCDebug(KPOP_LOG) << "SASL_CB_PASS: [hidden] ";
+            interact->result = password.constData();
+            interact->len = password.size();
+            break;
+        default:
+            interact->result = nullptr;
+            interact->len = 0;
+            break;
+        }
+        interact++;
+    }
+    return true;
+}
+
+Result
+POP3Protocol::loginSASL(const QString &loginStr, const QString &passwordStr, const QString &host, const LoginJob::AuthenticationMethod authenticationMethod)
+{
+    const auto login = loginStr.toUtf8();
+    const auto password = passwordStr.toUtf8();
+
+    sasl_conn_t *conn = nullptr;
+    sasl_interact_t *client_interact = nullptr;
+    const char *out = nullptr;
+    uint outlen;
+    const char *mechusing = nullptr;
+
+    int result = sasl_client_new("pop", host.toLatin1().constData(), nullptr, nullptr, callbacks, 0, &conn);
+
+    auto saslError = [&]() {
+        closeConnection();
+        return Result::fail(ERR_SASL_FAILURE, i18n("An error occurred during authentication: %1", QString::fromUtf8(sasl_errdetail(conn))));
+    };
+
+    if (result != SASL_OK) {
+        qCDebug(KPOP_LOG) << "sasl_client_new failed with: " << result;
+        return saslError();
+    }
+
+    QStringList sasl_list;
+    sasl_list.append(saslAuthTypeString(authenticationMethod));
+
+    do {
+        result = sasl_client_start(conn, sasl_list.join(u' ').toLatin1().constData(), &client_interact, &out, &outlen, &mechusing);
+
+        if (result == SASL_INTERACT) {
+            if (!saslInteract(client_interact, login, password)) {
+                closeConnection();
+                sasl_dispose(&conn);
+                return Result::fail(ERR_USER_CANCELED, QString());
+            }
+        }
+    } while (result == SASL_INTERACT);
+    if (result != SASL_CONTINUE && result != SASL_OK) {
+        qCDebug(KPOP_LOG) << "sasl_client_start failed with: " << result;
+        sasl_dispose(&conn);
+        return saslError();
+    }
+
+    qCDebug(KPOP_LOG) << "Preferred authentication method is " << mechusing << ".";
+
+    QByteArray msg, tmp;
+
+    QString firstCommand = QLatin1StringView("AUTH ") + QString::fromLatin1(mechusing);
+    msg = QByteArray::fromRawData(out, outlen).toBase64();
+    if (!msg.isEmpty()) {
+        firstCommand += u' ';
+        firstCommand += QString::fromLatin1(msg.data(), msg.size());
+    }
+
+    tmp.resize(2049);
+    Resp resp = command(firstCommand.toLatin1(), tmp.data(), 2049);
+    while (resp == Cont) {
+        tmp.resize(tmp.indexOf((char)0));
+        msg = QByteArray::fromBase64(tmp);
+        do {
+            result = sasl_client_step(conn, msg.isEmpty() ? nullptr : msg.data(), msg.size(), &client_interact, &out, &outlen);
+
+            if (result == SASL_INTERACT) {
+                if (!saslInteract(client_interact, login, password)) {
+                    closeConnection();
+                    sasl_dispose(&conn);
+                    return Result::fail(ERR_USER_CANCELED, QString());
+                }
+            }
+        } while (result == SASL_INTERACT);
+        if (result != SASL_CONTINUE && result != SASL_OK) {
+            qCDebug(KPOP_LOG) << "sasl_client_step failed with: " << result;
+            sasl_dispose(&conn);
+            return saslError();
+        }
+
+        msg = QByteArray::fromRawData(out, outlen).toBase64();
+        tmp.resize(2049);
+        resp = command(msg, tmp.data(), 2049);
+    }
+
+    sasl_dispose(&conn);
+    if (resp == Ok) {
+        qCDebug(KPOP_LOG) << "SASL authenticated";
+        return Result::pass();
+    }
+
+    closeConnection();
+    const QString errorString = i18n("Login via SASL (%1) failed. The server may not support %2, or the password may be wrong.\n\n%3",
+                                     QLatin1StringView(mechusing),
+                                     QLatin1StringView(mechusing),
+                                     m_sError);
+    return Result::fail(ERR_CANNOT_LOGIN, errorString);
+}
+
+Result POP3Protocol::loginPASS(const QString &login, const QString &password, const QString &host)
+{
+    char buf[512];
+
+    const QString userCommand = QStringLiteral("USER ") + login;
+
+    if (command(userCommand.toLocal8Bit(), buf, sizeof(buf)) != Ok) {
+        qCDebug(KPOP_LOG) << "Could not login. Bad username Sorry";
+        closeConnection();
+        const QString errorString = i18n("Could not login to %1.\n\n", host) + m_sError;
+        return Result::fail(ERR_CANNOT_LOGIN, errorString);
+    }
+
+    const QString passwordCommand = QStringLiteral("PASS ") + password;
+    if (command(passwordCommand.toLocal8Bit(), buf, sizeof(buf)) != Ok) {
+        qCDebug(KPOP_LOG) << "Could not login. Bad password Sorry.";
+        closeConnection();
+        const QString errorString = i18n("Could not login to %1. The password may be wrong.\n\n%2", host, m_sError);
+        return Result::fail(ERR_CANNOT_LOGIN, errorString);
+    }
+    qCDebug(KPOP_LOG) << "USER/PASS login succeeded";
+    return Result::pass();
+}
+
+Result POP3Protocol::startSsl()
+{
+    mSocket->ignoreSslErrors(); // Don't worry, errors are handled manually below
+    mSocket->startClientEncryption();
+    const bool encryptionStarted = mSocket->waitForEncrypted(s_connectTimeout);
+
+    const QSslCipher cipher = mSocket->sessionCipher();
+    const QList<QSslError> errors = mSocket->sslHandshakeErrors();
+    if (!encryptionStarted || !errors.isEmpty() || !mSocket->isEncrypted() || cipher.isNull() || cipher.usedBits() == 0) {
+        QString errorString = std::accumulate(errors.begin(), errors.end(), QString(), [](QString cur, const QSslError &error) {
+            if (!cur.isEmpty())
+                cur += u'\n';
+            cur += error.errorString();
+            return cur;
+        });
+
+        qCDebug(KPOP_LOG) << "Initial SSL handshake failed. cipher.isNull() is" << cipher.isNull() << ", cipher.usedBits() is" << cipher.usedBits()
+                          << ", the socket says:" << mSocket->errorString() << "and the SSL errors are:" << errorString;
+        mContinueAfterSslError = false;
+        Q_EMIT sslError(mSocket);
+        if (!mContinueAfterSslError) {
+            if (errorString.isEmpty())
+                errorString = mSocket->errorString();
+            qCDebug(KPOP_LOG) << "TLS setup has failed. Aborting." << errorString;
+            closeConnection();
+            return Result::fail(ERR_SSL_FAILURE, i18n("SSL/TLS error: %1", errorString));
+        }
+    } else {
+        qCDebug(KPOP_LOG) << "TLS has been enabled.";
+    }
+    return Result::pass();
+}
+
+Result POP3Protocol::openConnection(const QString &login,
+                                    const QString &password,
+                                    const QString &host,
+                                    const uint &port,
+                                    const LoginJob::AuthenticationMethod authenticationMethod,
+                                    const bool useSSL,
+                                    const bool useTLS,
+                                    const bool useProxy)
+{
+    Q_ASSERT(QThread::currentThread() != qApp->thread());
+
+    m_try_apop = authenticationMethod == LoginJob::APOP;
+    m_try_sasl = useSASL(authenticationMethod);
+
+    qCDebug(KPOP_LOG);
+
+    if (!useProxy) {
+        qCDebug(KPOP_LOG) << "requested to use no proxy";
+        QNetworkProxy proxy;
+        proxy.setType(QNetworkProxy::NoProxy);
+        mSocket->setProxy(proxy);
+    } // ## and what if useProxy() is true?
+
+    do {
+        closeConnection();
+
+        mSocket->setPeerVerifyName(host); // Used for ssl certificate verification (SNI)
+        mSocket->connectToHost(host, port);
+        if (!mSocket->waitForConnected(s_connectTimeout)) {
+            const QString errorString = i18n("%1: %2", host, mSocket->errorString());
+            return Result::fail(mSocket->error(), errorString);
+        }
+
+        if (useSSL) {
+            const Result res = startSsl();
+            if (!res.success) {
+                return res;
+            }
+        }
+
+        mConnected = true;
+
+        char *greeting_buf = new char[GREETING_BUF_LEN];
+        memset(greeting_buf, 0, GREETING_BUF_LEN);
+
+        // If the server doesn't respond with a greeting
+        if (getResponse(greeting_buf, GREETING_BUF_LEN) != Ok) {
+            const QString errorString = i18n("Could not login to %1.\n\n", host)
+                + ((!greeting_buf || !*greeting_buf) ? i18n("The server terminated the connection immediately.")
+                                                     : i18n("Server does not respond properly:\n%1\n", QLatin1StringView(greeting_buf)));
+            delete[] greeting_buf;
+            closeConnection();
+            // we've got major problems, and possibly the wrong port
+            return Result::fail(ERR_CANNOT_LOGIN, errorString);
+        }
+        QString greeting = QLatin1StringView(greeting_buf);
+        delete[] greeting_buf;
+
+        if (!greeting.isEmpty()) {
+            greeting.chop(2);
+        }
+
+        // Does the server support APOP?
+        // QString apop_cmd;
+        static const QRegularExpression re(QStringLiteral("<[A-Za-z0-9\\.\\-_]+@[A-Za-z0-9\\.\\-_]+>$"), QRegularExpression::CaseInsensitiveOption);
+
+        qCDebug(KPOP_LOG) << "greeting: " << greeting;
+        const int apop_pos = greeting.indexOf(re);
+        supports_apop = (apop_pos != -1);
+
+        if (m_try_apop && !supports_apop) {
+            closeConnection();
+            return Result::fail(ERR_CANNOT_LOGIN,
+                                i18n("Your POP3 server (%1) does not support APOP.\n"
+                                     "Choose a different authentication method.",
+                                     host));
+        }
+
+        // Try to go into TLS mode
+        if (useTLS) {
+            if (command("STLS") != Ok) {
+                closeConnection();
+                return Result::fail(ERR_SSL_FAILURE,
+                                    i18n("Your POP3 server claims to "
+                                         "support TLS but negotiation "
+                                         "was unsuccessful.\nYou can "
+                                         "disable TLS in the POP account settings dialog."));
+            }
+            const Result res = startSsl();
+            if (!res.success) {
+                return res;
+            }
+        }
+
+        if (supports_apop && m_try_apop) {
+            qCDebug(KPOP_LOG) << "Trying APOP";
+            return loginAPOP(greeting.toLatin1().data() + apop_pos, login, password, host);
+        }
+        if (m_try_sasl) {
+            qCDebug(KPOP_LOG) << "Trying SASL";
+            return loginSASL(login, password, host, authenticationMethod);
+        }
+        // Fall back to conventional USER/PASS scheme
+        qCDebug(KPOP_LOG) << "Trying USER/PASS";
+        return loginPASS(login, password, host);
+
+    } while (true);
+}
+
+size_t POP3Protocol::realGetSize(unsigned int msg_num)
+{
+    char *buf;
+    QByteArray cmd;
+    size_t ret = 0;
+
+    buf = new char[MAX_RESPONSE_LEN];
+    memset(buf, 0, MAX_RESPONSE_LEN);
+    cmd = "LIST " + QByteArray::number(msg_num);
+    if (command(cmd, buf, MAX_RESPONSE_LEN) != Ok) {
+        delete[] buf;
+        return 0;
+    } else {
+        cmd = buf;
+        cmd.remove(0, cmd.indexOf(" "));
+        ret = cmd.toLong();
+    }
+    delete[] buf;
+    return ret;
+}
+
+Result POP3Protocol::get(const QString &_commandString, const bool &pipelining)
+{
+    Q_ASSERT(QThread::currentThread() != qApp->thread());
+
+    qCDebug(KPOP_LOG) << _commandString;
+    // List of supported commands
+    //
+    // commandString  Command   Result
+    // /index         LIST      List message sizes
+    // /uidl          UIDL      List message UIDs
+    // /remove/#1     DELE #1   Mark a message for deletion
+    // /download/#1   RETR #1   Get message header and body
+    //
+    // Notes:
+    // Sizes are in bytes.
+    // No support for the STAT command has been implemented.
+
+    Q_ASSERT(_commandString.startsWith(u'/'));
+    const QString commandString = _commandString.mid(1);
+    Q_ASSERT(!commandString.isEmpty());
+
+    char buf[MAX_PACKET_LEN];
+    char destbuf[MAX_PACKET_LEN];
+    const int maxCommands = pipelining ? MAX_COMMANDS : 1;
+
+    if (commandString.indexOf(u'/') == -1 && commandString != QLatin1StringView("index") && commandString != QLatin1StringView("uidl")) {
+        return Result::fail(ERR_INTERNAL, i18n("Internal error: missing argument for command %1", commandString));
+    }
+
+    const int slashPos = commandString.indexOf(u'/');
+    const QString cmd = commandString.left(slashPos);
+    const QString path = commandString.mid(slashPos + 1);
+
+    if ((cmd == QLatin1StringView("index")) || (cmd == QLatin1StringView("uidl"))) {
+        bool result;
+        if (cmd == QLatin1StringView("index")) {
+            result = (command("LIST") == Ok);
+        } else {
+            result = (command("UIDL") == Ok);
+        }
+
+        /*
+           LIST
+           +OK Mailbox scan listing follows
+           1 2979
+           2 1348
+           .
+         */
+        if (result) {
+            while (true /* !AtEOF() */) {
+                memset(buf, 0, sizeof(buf));
+                myReadLine(buf, sizeof(buf) - 1);
+
+                // HACK: This assumes fread stops at the first \n and not \r
+                if ((buf[0] == 0) || (strcmp(buf, ".\r\n") == 0)) {
+                    break; // End of data
+                }
+                // sanders, changed -2 to -1 below
+                int bufStrLen = strlen(buf);
+                buf[bufStrLen - 2] = '\0';
+                Q_EMIT data(QByteArray(buf, bufStrLen));
+            }
+        } else {
+            return Result::fail(ERR_PROTOCOL, m_sError);
+        }
+        qCDebug(KPOP_LOG) << "Finishing up list";
+    } else if (cmd == QLatin1StringView("remove")) {
+        const QStringList waitingCommands = path.split(u',');
+        int activeCommands = 0;
+        Result res = Result::pass();
+        QStringList::ConstIterator it = waitingCommands.begin();
+        while (it != waitingCommands.end() || activeCommands > 0) {
+            while (activeCommands < maxCommands && it != waitingCommands.end()) {
+                sendCommand((QLatin1StringView("DELE ") + *it).toLatin1());
+                activeCommands++;
+                it++;
+            }
+            if (getResponse(buf, sizeof(buf) - 1) != Ok) {
+                if (res.success) {
+                    res = Result::fail(ERR_PROTOCOL, m_sError);
+                } else {
+                    res.errorString += QStringLiteral("\n") + m_sError;
+                }
+            }
+            activeCommands--;
+        }
+        return res;
+    } else if (cmd == QLatin1StringView("download")) {
+        const QStringList waitingCommands = path.split(u',', Qt::SkipEmptyParts);
+        if (waitingCommands.isEmpty()) {
+            qCDebug(KPOP_LOG) << "tried to request" << cmd << "for" << path << "with no specific item to get";
+            closeConnection();
+            return Result::fail(ERR_INTERNAL, i18n("Internal error: missing item"));
+        }
+        memset(buf, 0, sizeof(buf));
+
+        int activeCommands = 0;
+        QStringList::ConstIterator it = waitingCommands.begin();
+        while (it != waitingCommands.end() || activeCommands > 0) {
+            while (activeCommands < maxCommands && it != waitingCommands.end()) {
+                sendCommand(QString(QLatin1StringView("RETR ") + *it).toLatin1());
+                activeCommands++;
+                it++;
+            }
+            if (getResponse(buf, sizeof(buf) - 1) == Ok) {
+                activeCommands--;
+                // totalSize(msg_len);
+                memset(buf, 0, sizeof(buf));
+                char ending = '\n';
+                bool endOfMail = false;
+                bool eat = false;
+                while (true /* !AtEOF() */) {
+                    qint64 readlen = myRead(buf, sizeof(buf) - 1);
+                    if (readlen <= 0) {
+                        const bool wasConnected = (mSocket->state() == QAbstractSocket::ConnectedState);
+                        const QString hostName = mSocket->peerName();
+                        closeConnection();
+                        if (wasConnected) {
+                            return Result::fail(ERR_DISCONNECTED, i18n("Timeout from POP3 server %1", hostName));
+                        } else {
+                            return Result::fail(ERR_DISCONNECTED, i18n("Connection broken from POP3 server %1", hostName));
+                        }
+                    }
+                    if (ending == '.' && readlen > 1 && buf[0] == '\r' && buf[1] == '\n') {
+                        readBufferLen = readlen - 2;
+                        memcpy(readBuffer, &buf[2], readBufferLen);
+                        break;
+                    }
+                    bool newline = (ending == '\n');
+
+                    if (buf[readlen - 1] == '\n') {
+                        ending = '\n';
+                    } else if (buf[readlen - 1] == '.' && ((readlen > 1) ? buf[readlen - 2] == '\n' : ending == '\n')) {
+                        ending = '.';
+                    } else {
+                        ending = ' ';
+                    }
+
+                    char *buf1 = buf, *buf2 = destbuf;
+                    // ".." at start of a line means only "."
+                    // "." means end of data
+                    for (qint64 i = 0; i < readlen; i++) {
+                        if (*buf1 == '\r' && eat) {
+                            endOfMail = true;
+                            if (i == readlen - 1 /* && !AtEOF() */) {
+                                myRead(buf, 1);
+                            } else if (i < readlen - 2) {
+                                readBufferLen = readlen - i - 2;
+                                memcpy(readBuffer, &buf[i + 2], readBufferLen);
+                            }
+                            break;
+                        } else if (*buf1 == '\n') {
+                            newline = true;
+                            eat = false;
+                        } else if (*buf1 == '.' && newline) {
+                            newline = false;
+                            eat = true;
+                        } else {
+                            newline = false;
+                            eat = false;
+                        }
+                        if (!eat) {
+                            *buf2 = *buf1;
+                            buf2++;
+                        }
+                        buf1++;
+                    }
+
+                    if (buf2 > destbuf) {
+                        Q_EMIT data(QByteArray(destbuf, buf2 - destbuf));
+                    }
+
+                    if (endOfMail) {
+                        break;
+                    }
+                }
+                Q_EMIT messageComplete();
+            } else {
+                qCDebug(KPOP_LOG) << "Could not login. Bad RETR Sorry";
+                closeConnection();
+                return Result::fail(ERR_DISCONNECTED,
+                                    i18n("Error during communication with the POP3 server while "
+                                         "trying to download mail: %1",
+                                         m_sError));
+            }
+        }
+        qCDebug(KPOP_LOG) << "Finishing up";
+    }
+    return Result::pass();
+}
+
+void POP3Protocol::setContinueAfterSslError(bool b)
+{
+    mContinueAfterSslError = b;
+}

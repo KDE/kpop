@@ -1,0 +1,11 @@
+C: USER user
+S: +OK user ok
+C: PASS password
+S: +OK pass ok
+C: LIST
+S: +OK 2 messages
+S: 1 100
+S: 2 200
+S: .
+C: QUIT
+S: +OK
