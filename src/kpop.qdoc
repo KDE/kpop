@@ -1,0 +1,16 @@
+/*!
+    \module KPOP
+    \title KPOP C++ Classes
+    \ingroup modules
+    \cmakepackage KF6
+    \cmakecomponent KPOP
+
+    \brief Server communication over POP3 protocol.
+*/
+
+/*!
+    \namespace KPOP
+    \inmodule KPOP
+
+    \brief KPOP library API.
+*/

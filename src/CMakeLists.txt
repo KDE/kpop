@@ -101,3 +101,5 @@ ecm_installed_library_check_include_strings(KF6POP
     ${KPOP_CamelCase_HEADERS}
     PREFIX kpop
 )
+
+ecm_generate_qdoc(KF6POP kpop.qdocconf)

@@ -17,7 +17,6 @@ namespace KPOP
 /*!
  * \enum KPOP::Pop3Errors
  * \inmodule KPOP
- * \inheaderfile KPOP/Pop3Errors
  *
  * \brief Error codes for POP3 operations.
  *
