@@ -92,8 +92,13 @@ void Session::setUiProxy(const SessionUiProxy::Ptr &proxy)
 
 void Session::closeSession()
 {
-    QMetaObject::invokeMethod(d->mProtocol.get(), [this]() {
+    // Dont use d in lambda, we could be executing between ~Session() and
+    // ~SessionPrivate()'s lambda with d being reset to nullptr.
+    // Eg. libc++'s unique_ptr reset() sets to null BEFORE calling deleter, here
+    // ~SessionPrivate()
+    POP3Protocol *protocol = d->mProtocol.get();
+    QMetaObject::invokeMethod(protocol, [protocol]() {
         Q_ASSERT(QThread::currentThread() != qApp->thread());
-        d->mProtocol->closeConnection();
+        protocol->closeConnection();
     });
 }
