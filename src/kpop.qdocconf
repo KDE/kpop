@@ -1,0 +1,38 @@
+include($KDE_DOCS/global/qt-module-defaults.qdocconf)
+
+project = KPOP
+description = KPOP implementation with KJobs
+
+documentationinheaders = true
+# QDoc searches moduleheader and finds generated header KPOP folder, and tries to use it.
+# We set it to an invalid value None so that it searches header correctly from sources.
+moduleheader = None
+
+headerdirs += .
+sourcedirs += .
+
+outputformats = HTML
+
+depends += \
+    kde \
+    qtcore \
+    kcoreaddons \
+    kmime
+
+navigation.landingpage = "KPOP"
+
+qhp.projects                            = KPOP
+
+qhp.KPOP.file                           = kpop.qhp
+qhp.KPOP.namespace                      = org.kde.kpop.$QT_VERSION_TAG
+qhp.KPOP.virtualFolder                  = kpop
+qhp.KPOP.indexTitle                     = KPOP
+qhp.KPOP.indexRoot                      =
+
+qhp.KPOP.subprojects                    = classes
+qhp.KPOP.subprojects.classes.title      = C++ Classes
+qhp.KPOP.subprojects.classes.indexTitle = KPOP C++ Classes
+qhp.KPOP.subprojects.classes.selectors  = class fake:headerfile
+qhp.KPOP.subprojects.classes.sortPages  = true
+
+tagfile = kpop.tags

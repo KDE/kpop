@@ -46,7 +46,7 @@ public:
     MessageInfo(const MessageInfo &other);
 
     /*!
-     * Copy assignment operator
+     * Copy assignment operator from \a other
      */
     MessageInfo &operator=(const MessageInfo &other);
 
@@ -56,7 +56,7 @@ public:
     MessageInfo(MessageInfo &&other) noexcept;
 
     /*!
-     * Move assignment operator
+     * Move assignment operator from \a other
      */
     MessageInfo &operator=(MessageInfo &&other) noexcept;
 
