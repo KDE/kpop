@@ -1,16 +1,13 @@
 # SPDX-FileCopyrightText: none
 # SPDX-License-Identifier: BSD-3-Clause
-cmake_minimum_required(VERSION 3.29)
-set(PIM_VERSION "1.0.0")
+cmake_minimum_required(VERSION 3.30)
 
-project(KPOP VERSION ${PIM_VERSION})
+set(KF_VERSION "6.34.0") # handled by release scripts
+set(KF_DEP_VERSION "6.33.0") # handled by release scripts
+project(KPOP VERSION ${KF_VERSION})
 
 include(FeatureSummary)
-
-set(KF_MIN_VERSION "6.25.0")
-set(REQUIRED_QT_VERSION 6.9.0)
-
-find_package(ECM ${KF_MIN_VERSION} NO_MODULE)
+find_package(ECM 6.33.0 NO_MODULE)
 set_package_properties(
     ECM
     PROPERTIES
@@ -41,6 +38,7 @@ include(ECMDeprecationSettings)
 
 include(ECMInstalledLibraryCheck)
 
+set(REQUIRED_QT_VERSION 6.10.0)
 find_package(Sasl2 REQUIRED)
 find_package(Qt6Core ${REQUIRED_QT_VERSION} REQUIRED NO_MODULE)
 find_package(Qt6 ${REQUIRED_QT_VERSION} REQUIRED COMPONENTS Network)
