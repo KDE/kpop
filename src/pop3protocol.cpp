@@ -72,11 +72,6 @@ POP3Protocol::POP3Protocol()
     : mSocket(new QSslSocket(this))
 {
     qCDebug(KPOP_LOG);
-    // m_cmd = CMD_NONE;
-    supports_apop = false;
-    m_try_apop = true;
-    m_try_sasl = true;
-    readBufferLen = 0;
 }
 
 POP3Protocol::~POP3Protocol()
@@ -87,11 +82,11 @@ POP3Protocol::~POP3Protocol()
     sasl_done();
 }
 
-qint64 POP3Protocol::myRead(void *data, qint64 len)
+qint64 POP3Protocol::myRead(void *buffer, qint64 len)
 {
     if (readBufferLen) {
         qint64 copyLen = (len < readBufferLen) ? len : readBufferLen;
-        memcpy(data, readBuffer, copyLen);
+        memcpy(buffer, readBuffer, copyLen);
         readBufferLen -= copyLen;
         if (readBufferLen) {
             memmove(readBuffer, &readBuffer[copyLen], readBufferLen);
@@ -101,10 +96,10 @@ qint64 POP3Protocol::myRead(void *data, qint64 len)
     if (!mSocket->bytesAvailable()) {
         mSocket->waitForReadyRead(600 * 1000);
     }
-    return mSocket->read(static_cast<char *>(data), len);
+    return mSocket->read(static_cast<char *>(buffer), len);
 }
 
-qint64 POP3Protocol::myReadLine(char *data, qint64 len)
+qint64 POP3Protocol::myReadLine(char *buffer, qint64 len)
 {
     qint64 copyLen = 0;
     while (true) {
@@ -113,8 +108,8 @@ qint64 POP3Protocol::myReadLine(char *data, qint64 len)
         }
         if (copyLen < readBufferLen || copyLen == len) {
             copyLen++;
-            memcpy(data, readBuffer, copyLen);
-            data[copyLen] = '\0';
+            memcpy(buffer, readBuffer, copyLen);
+            buffer[copyLen] = '\0';
             readBufferLen -= copyLen;
             if (readBufferLen) {
                 memmove(readBuffer, &readBuffer[copyLen], readBufferLen);
@@ -127,7 +122,7 @@ qint64 POP3Protocol::myReadLine(char *data, qint64 len)
         qint64 readLen = mSocket->read(&readBuffer[readBufferLen], len - readBufferLen);
         readBufferLen += readLen;
         if (readLen <= 0) {
-            data[0] = '\0';
+            buffer[0] = '\0';
             return 0;
         }
     }
@@ -397,6 +392,7 @@ POP3Protocol::loginSASL(const QString &loginStr, const QString &passwordStr, con
         result = sasl_client_start(conn, sasl_list.join(u' ').toLatin1().constData(), &client_interact, &out, &outlen, &mechusing);
 
         if (result == SASL_INTERACT) {
+            // cppcheck-suppress knownConditionTrueFalse
             if (!saslInteract(client_interact, login, password)) {
                 closeConnection();
                 sasl_dispose(&conn);
@@ -430,6 +426,7 @@ POP3Protocol::loginSASL(const QString &loginStr, const QString &passwordStr, con
             result = sasl_client_step(conn, msg.isEmpty() ? nullptr : msg.data(), msg.size(), &client_interact, &out, &outlen);
 
             if (result == SASL_INTERACT) {
+                // cppcheck-suppress knownConditionTrueFalse
                 if (!saslInteract(client_interact, login, password)) {
                     closeConnection();
                     sasl_dispose(&conn);
@@ -787,7 +784,8 @@ Result POP3Protocol::get(const QString &_commandString, const bool &pipelining)
                         ending = ' ';
                     }
 
-                    char *buf1 = buf, *buf2 = destbuf;
+                    const char *buf1 = buf;
+                    char *buf2 = destbuf;
                     // ".." at start of a line means only "."
                     // "." means end of data
                     for (qint64 i = 0; i < readlen; i++) {

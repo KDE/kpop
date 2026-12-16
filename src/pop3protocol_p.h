@@ -61,8 +61,8 @@ Q_SIGNALS:
     void messageComplete();
 
 private:
-    qint64 myRead(void *data, qint64 len);
-    qint64 myReadLine(char *data, qint64 len);
+    qint64 myRead(void *buffer, qint64 len);
+    qint64 myReadLine(char *buffer, qint64 len);
 
     /**
      * This returns the size of a message as a long integer.
@@ -107,6 +107,7 @@ private:
     [[nodiscard]] Result loginAPOP(const char *challenge, const QString &login, const QString &password, const QString &host);
 
     bool saslInteract(void *in, const QByteArray &login, const QByteArray &password);
+
     /**
      * Authenticate via SASL
      */
@@ -120,10 +121,12 @@ private:
     [[nodiscard]] Result startSsl();
 
     QSslSocket *const mSocket;
-    bool m_try_apop, m_try_sasl, supports_apop;
+    bool m_try_apop = true;
+    bool m_try_sasl = true;
+    bool supports_apop = false;
     bool mConnected = false;
     bool mContinueAfterSslError = false;
     QString m_sError;
-    char readBuffer[MAX_PACKET_LEN];
-    qint64 readBufferLen;
+    char readBuffer[MAX_PACKET_LEN] = {};
+    qint64 readBufferLen = 0;
 };

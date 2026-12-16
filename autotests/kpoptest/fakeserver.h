@@ -48,7 +48,7 @@ private:
 
     quint16 m_port;
     QList<QList<QByteArray>> m_scenarios;
-    QTcpServer *m_tcpServer = nullptr;
+    std::unique_ptr<QTcpServer> m_tcpServer;
     mutable QMutex m_mutex;
     QList<QTcpSocket *> m_clientSockets;
 };

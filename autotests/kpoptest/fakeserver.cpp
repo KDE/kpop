@@ -51,21 +51,20 @@ void FakeServer::started()
 
 void FakeServer::run()
 {
-    m_tcpServer = new QTcpServer();
+    m_tcpServer = std::make_unique<QTcpServer>();
     if (!m_tcpServer->listen(QHostAddress(QHostAddress::LocalHost), m_port)) {
         qFatal("Unable to start the server: %s", qPrintable(m_tcpServer->errorString()));
         return;
     }
     m_port = m_tcpServer->serverPort();
 
-    connect(m_tcpServer, &QTcpServer::newConnection, this, &FakeServer::newConnection);
+    connect(m_tcpServer.get(), &QTcpServer::newConnection, this, &FakeServer::newConnection);
 
     exec();
 
     qDeleteAll(m_clientSockets);
     m_clientSockets.clear();
-    delete m_tcpServer;
-    m_tcpServer = nullptr;
+    m_tcpServer.reset();
 }
 
 void FakeServer::setScenario(const QList<QByteArray> &scenario)

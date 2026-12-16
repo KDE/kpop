@@ -19,8 +19,8 @@
  * function [[nodiscard]] to enforce handling of the Result.
  */
 struct Result {
-    bool success;
-    int error;
+    bool success = false;
+    int error = 0;
     QString errorString;
 
     inline static Result fail(int _error, const QString &_errorString)
