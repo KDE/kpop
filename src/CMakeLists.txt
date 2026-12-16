@@ -77,9 +77,9 @@ target_link_libraries(
     KF6POP
     PUBLIC
         KF6::CoreAddons # for KJob
-        Qt6::Network
         KF6::Mime
     PRIVATE
+        Qt6::Network
         KF6::I18n
         Sasl2::Sasl2
 )
