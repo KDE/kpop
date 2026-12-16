@@ -10,8 +10,8 @@ Dependencies:
     'frameworks/ki18n': '@latest-kf6'
 
 Options:
- require-passing-tests-on: ['Linux', 'FreeBSD', 'Windows']
  allow-failing-tests-on: []
  tests-run-in-parallel: True
  enable-lsan: True
  run-installed-library-check-on: ['@all']
+ require-passing-tests-on: ['@all']
