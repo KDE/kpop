@@ -10,3 +10,9 @@ path = ["README.md", "metainfo.yaml", ".gersemirc", "autotests/*.log", "KF6POPCo
 precedence = "aggregate"
 SPDX-FileCopyrightText = "none"
 SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = ["po/**", "poqm/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "none"
+SPDX-License-Identifier = "LGPL-2.0-or-later"

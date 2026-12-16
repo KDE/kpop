@@ -3,7 +3,7 @@
 # See https://pre-commit.com for more information
 # See https://pre-commit.com/hooks.html for more hooks
 
-exclude: (^po/|.desktop|Messages.sh|^resources/mixedmaildir/autotests/data|^resources/mixedmaildir/kmindexreader/autotests/data|^resources/maildir/autotests/maildir/|^resources/maildir/autotests/|^resources/vcard/autotests/|^resources/ical/autotests/|.xq|.mbox)
+exclude: (.desktop|Messages.sh|^resources/mixedmaildir/autotests/data|^resources/mixedmaildir/kmindexreader/autotests/data|^resources/maildir/autotests/maildir/|^resources/maildir/autotests/|^resources/vcard/autotests/|^resources/ical/autotests/|.xq|.mbox)
 repos:
 - repo: https://github.com/pre-commit/pre-commit-hooks
   rev: v6.0.0
@@ -39,6 +39,7 @@ repos:
   rev: v2.4.2
   hooks:
   - id: codespell
+    exclude: (^po/)
 - repo: https://github.com/BlankSpruce/gersemi
   rev: 0.25.4
   hooks:
@@ -56,7 +57,7 @@ repos:
   rev: v0.11.0.1
   hooks:
   - id: shellcheck
-#- repo: https://github.com/fsfe/reuse-tool
-#  rev: v5.0.2
-#  hooks:
-#  - id: reuse
+- repo: https://github.com/fsfe/reuse-tool
+  rev: v5.0.2
+  hooks:
+  - id: reuse
