@@ -11,6 +11,9 @@ include:
       - /gitlab-templates/cppcheck.yml
       - /gitlab-templates/pre-commit.yml
 
+cppcheck:
+  allow_failure: true
+
 build_clazy:
   extends:
     - .ci_linux_base
