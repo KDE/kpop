@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: none
+# SPDX-FileCopyrightText: 2026 Alan Thouvenin <ath@enioka.com>
 # SPDX-License-Identifier: BSD-3-Clause
 kde_enable_exceptions()
 
