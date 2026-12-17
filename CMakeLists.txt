@@ -74,6 +74,8 @@ install(
     COMPONENT Devel
 )
 
+ki18n_install(po)
+
 add_subdirectory(src)
 
 if(BUILD_TESTING)
