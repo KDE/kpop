@@ -8,7 +8,6 @@
 #include <QCoreApplication>
 #include <QThread>
 
-#include "kpop_debug.h"
 #include "pop3protocol_p.h"
 #include "session_p.h"
 

@@ -9,10 +9,11 @@
 
 #include "basejob.h"
 #include "result_p.h"
-#include <QCoreApplication>
 
 namespace KPOP
 {
+class SessionPrivate;
+
 class BaseJobPrivate
 {
 public:

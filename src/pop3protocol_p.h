@@ -10,10 +10,7 @@
 
 #include "loginjob.h"
 #include "result_p.h"
-#include <KJob>
-#include <sasl/sasl.h>
 
-class KSslErrorUiData;
 class QSslSocket;
 #define MAX_PACKET_LEN 4096
 

@@ -9,6 +9,9 @@
 
 #include "basejob.h"
 
+#include <QMap>
+#include <QString>
+
 namespace KPOP
 {
 class UIDListJobPrivate;

@@ -8,7 +8,7 @@
 #include "quitjob.h"
 
 #include "basejob_p.h"
-#include "session_p.h"
+#include "session.h"
 
 using namespace KPOP;
 

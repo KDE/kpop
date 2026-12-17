@@ -7,8 +7,14 @@
 
 #pragma once
 
-#include "pop3protocol_p.h"
 #include "session.h"
+
+#include <memory>
+
+class KJob;
+class POP3Protocol;
+class QSslSocket;
+class QThread;
 
 namespace KPOP
 {

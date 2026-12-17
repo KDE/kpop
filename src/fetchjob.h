@@ -10,6 +10,10 @@
 #include "basejob.h"
 #include "messageinfo.h"
 
+#include <KMime/Message>
+
+#include <memory>
+
 namespace KPOP
 {
 class FetchJobPrivate;

@@ -17,7 +17,7 @@ extern "C" {
 #include "kpop_debug.h"
 #include <QByteArray>
 #include <QCoreApplication>
-#include <QFile>
+#include <QCryptographicHash>
 #include <QNetworkProxy>
 #include <QRegularExpression>
 
@@ -27,6 +27,7 @@ extern "C" {
 #include <QSslSocket>
 #include <QThread>
 #include <cstring>
+#include <numeric>
 
 #define GREETING_BUF_LEN 1024
 #define MAX_RESPONSE_LEN 512

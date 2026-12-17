@@ -10,8 +10,9 @@
 #include "kpop_export.h"
 #include "sessionuiproxy.h"
 
-#include <KJob>
-#include <KMime/Message>
+#include <QObject>
+
+#include <memory>
 
 namespace KPOP
 {

@@ -7,11 +7,16 @@
 
 #pragma once
 
-#include "session.h"
+#include "kpop_export.h"
+
+#include <KJob>
+
+#include <memory>
 
 namespace KPOP
 {
 class BaseJobPrivate;
+class Session;
 
 /*!
  * \class KPOP::BaseJob

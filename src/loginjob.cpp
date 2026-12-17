@@ -6,9 +6,9 @@
 */
 
 #include <KLocalizedString>
+#include <QCoreApplication>
 #include <QThread>
 
-#include "kpop_debug.h"
 #include "loginjob.h"
 
 #include "basejob_p.h"

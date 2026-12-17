@@ -8,7 +8,6 @@
 #include "fetchjob.h"
 
 #include "basejob_p.h"
-#include "kpop_debug.h"
 #include "messageinfo.h"
 #include "pop3protocol_p.h"
 #include "session_p.h"
