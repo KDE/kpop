@@ -4,6 +4,45 @@
 
     KPOP provides jobs to communicate with a POP3 server.
 
+    \section1 Basic Usage
+
+    Run each job on the same \l{KPOP::Session}{Session}. This example uses
+    \c exec() to wait for each job and runs on the application's main thread.
+    In production code, use \c QObject::connect() to connect to
+    \c KJob::result before calling \c start(). Check for errors in the result
+    handler and start the next job only after the current job succeeds.
+
+    \code
+    KPOP::Session session;
+
+    auto login = new KPOP::LoginJob(&session);
+    login->setHost(host);
+    login->setPort(995);
+    login->setUseSSL(true);
+    login->setLogin(user);
+    login->setPassword(password);
+    if (!login->exec()) {
+        qWarning() << login->errorText();
+        return;
+    }
+
+    auto list = new KPOP::ListJob(&session);
+    if (!list->exec()) {
+        qWarning() << list->errorText();
+        return;
+    }
+    const auto messages = list->messageList();
+    for (const auto &message : messages) {
+        qInfo() << message.id() << message.size();
+    }
+
+    auto quit = new KPOP::QuitJob(&session);
+    if (!quit->exec()) {
+        qWarning() << quit->errorText();
+        return;
+    }
+    \endcode
+
     \section1 Using the Module
 
     \include {module-use.qdocinc} {using the c++ api}
