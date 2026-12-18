@@ -92,6 +92,7 @@ void LoginJob::start()
         setError(SaslError);
         setErrorText(i18n("Unable to initialize SASL, aborting mail check."));
         emitResult();
+        return;
     }
 
     Q_ASSERT(QThread::currentThread() == qApp->thread());
