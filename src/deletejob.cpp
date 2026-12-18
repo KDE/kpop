@@ -45,7 +45,7 @@ void DeleteJob::start()
     d->startJob(QLatin1StringView("/remove/") + BaseJobPrivate::intListToString(d->mIdsToDelete));
 }
 
-QList<int> DeleteJob::deletedIDs() const
+QList<int> DeleteJob::deletedIds() const
 {
     Q_D(const DeleteJob);
 

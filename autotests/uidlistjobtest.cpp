@@ -16,17 +16,17 @@
 using MapIntString = QMap<int, QString>;
 using MapStringInt = QMap<QString, int>;
 
-class UIDListJobTest : public QObject
+class UidListJobTest : public QObject
 {
     Q_OBJECT
 
 private Q_SLOTS:
     void testInit()
     {
-        i18n("UIDListJobTest"); // Since i18n is lazy-initialized, make sure it does not get init in another thread (avoids some warnings)
+        i18n("UidListJobTest"); // Since i18n is lazy-initialized, make sure it does not get init in another thread (avoids some warnings)
     }
 
-    void testUIDList_data()
+    void testUidList_data()
     {
         QTest::addColumn<QList<QByteArray>>("scenario");
         QTest::addColumn<MapIntString>("expectedUidList");
@@ -71,7 +71,7 @@ private Q_SLOTS:
         QTest::newRow("empty_uids") << scenario << QMap<int, QString>{} << QMap<QString, int>{};
     }
 
-    void testUIDList()
+    void testUidList()
     {
         QFETCH(QList<QByteArray>, scenario);
         QFETCH(MapIntString, expectedUidList);
@@ -81,7 +81,7 @@ private Q_SLOTS:
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        KPOP::UIDListJob *job;
+        KPOP::UidListJob *job;
         {
             KPOP::Session session;
 
@@ -93,16 +93,16 @@ private Q_SLOTS:
             login->setAuthenticationMethod(KPOP::LoginJob::Clear);
             QVERIFY(login->exec());
 
-            job = new KPOP::UIDListJob(&session);
+            job = new KPOP::UidListJob(&session);
             QVERIFY(job->exec());
         } // force destruction of the session, sending a QUIT that finishes the scenario
-        QCOMPARE(job->uidList(), expectedUidList);
-        QCOMPARE(job->idList(), expectedIdList);
+        QCOMPARE(job->uidById(), expectedUidList);
+        QCOMPARE(job->idByUid(), expectedIdList);
 
         QVERIFY(fakeServer.isAllScenarioDone());
     }
 
-    void testUIDListError()
+    void testUidListError()
     {
         QList<QByteArray> scenario;
         scenario << FakeServer::greeting() << "C: USER user"
@@ -128,11 +128,11 @@ private Q_SLOTS:
         login->setAuthenticationMethod(KPOP::LoginJob::Clear);
         QVERIFY(login->exec());
 
-        auto job = new KPOP::UIDListJob(&session);
+        auto job = new KPOP::UidListJob(&session);
         QVERIFY(!job->exec());
     }
 };
 
-QTEST_GUILESS_MAIN(UIDListJobTest)
+QTEST_GUILESS_MAIN(UidListJobTest)
 
 #include "uidlistjobtest.moc"

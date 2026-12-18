@@ -21,6 +21,10 @@ class MessageInfoPrivate;
  * \brief Represents metadata for a message on a POP3 server.
  *
  * MessageInfo encapsulates a message's server-assigned sequential ID and its size in bytes.
+ *
+ * The ID is the message-number from RFC 1939: messages are numbered from 1 when the
+ * session starts, and the numbers are only valid for that session. Use \l UidListJob
+ * to get identifiers that stay stable across sessions.
  */
 class KPOP_EXPORT MessageInfo
 {
@@ -66,7 +70,9 @@ public:
     bool operator==(const MessageInfo &other) const;
 
     /*!
-     * Returns the message ID on the POP3 server.
+     * Returns the message ID, i.e. the RFC 1939 message-number.
+     *
+     * It is only valid for the current session.
      */
     [[nodiscard]] int id() const;
 

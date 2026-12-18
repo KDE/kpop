@@ -12,10 +12,10 @@
 
 namespace KPOP
 {
-class UIDListJobPrivate : public BaseJobPrivate
+class UidListJobPrivate : public BaseJobPrivate
 {
 public:
-    explicit UIDListJobPrivate(UIDListJob *q, Session *session)
+    explicit UidListJobPrivate(UidListJob *q, Session *session)
         : BaseJobPrivate(q, session)
     {
     }
@@ -58,27 +58,27 @@ public:
 
 using namespace KPOP;
 
-UIDListJob::UIDListJob(Session *session)
-    : BaseJob(std::make_unique<UIDListJobPrivate>(this, session))
+UidListJob::UidListJob(Session *session)
+    : BaseJob(std::make_unique<UidListJobPrivate>(this, session))
 {
 }
 
-void UIDListJob::start()
+void UidListJob::start()
 {
-    Q_D(UIDListJob);
+    Q_D(UidListJob);
     d->startJob(QStringLiteral("/uidl"));
 }
 
-QMap<int, QString> UIDListJob::uidList() const
+QMap<int, QString> UidListJob::uidById() const
 {
-    Q_D(const UIDListJob);
+    Q_D(const UidListJob);
 
     return d->mUidList;
 }
 
-QMap<QString, int> UIDListJob::idList() const
+QMap<QString, int> UidListJob::idByUid() const
 {
-    Q_D(const UIDListJob);
+    Q_D(const UidListJob);
 
     return d->mIdList;
 }

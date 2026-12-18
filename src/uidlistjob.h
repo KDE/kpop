@@ -14,34 +14,39 @@
 
 namespace KPOP
 {
-class UIDListJobPrivate;
+class UidListJobPrivate;
 
 /*!
- * \class KPOP::UIDListJob
+ * \class KPOP::UidListJob
  * \inmodule KPOP
  * \inheaderfile KPOP/UidListJob
  *
  * \brief Job to retrieve unique message identifiers (UIDLs) from a POP3 server.
  *
- * UIDListJob executes the UIDL command on the POP3 server and maps message IDs
+ * UidListJob executes the UIDL command on the POP3 server and maps message IDs
  * to their unique identifier strings and vice versa.
+ *
+ * Unlike message IDs, UIDs stay the same across sessions and can be used to
+ * remember which messages were already downloaded.
+ *
+ * \sa MessageInfo::id()
  */
-class KPOP_EXPORT UIDListJob : public BaseJob
+class KPOP_EXPORT UidListJob : public BaseJob
 {
     Q_OBJECT
-    Q_DECLARE_PRIVATE(UIDListJob)
+    Q_DECLARE_PRIVATE(UidListJob)
 public:
-    explicit UIDListJob(Session *session);
+    explicit UidListJob(Session *session);
 
     /*!
-     * Returns a map of message IDs to their unique identifier strings (UIDs).
+     * Returns the unique identifier (UID) of each message, keyed by message ID.
      */
-    QMap<int, QString> uidList() const;
+    [[nodiscard]] QMap<int, QString> uidById() const;
 
     /*!
-     * Returns a map of unique identifier strings (UIDs) to their message IDs.
+     * Returns the message ID of each message, keyed by unique identifier (UID).
      */
-    QMap<QString, int> idList() const;
+    [[nodiscard]] QMap<QString, int> idByUid() const;
 
     void start() override;
 };

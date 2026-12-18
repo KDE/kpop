@@ -40,6 +40,6 @@ public:
     /*!
      * Returns the list of message IDs that were requested to be deleted.
      */
-    QList<int> deletedIDs() const;
+    [[nodiscard]] QList<int> deletedIds() const;
 };
 }

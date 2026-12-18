@@ -28,7 +28,7 @@ class BaseJobPrivate;
  * \brief Represents an active POP3 session.
  *
  * Session manages the underlying connection and thread for communicating with a POP3 server.
- * Jobs such as \l LoginJob, \l ListJob, \l FetchJob, \l DeleteJob, \l UIDListJob, and \l QuitJob
+ * Jobs such as \l LoginJob, \l ListJob, \l FetchJob, \l DeleteJob, \l UidListJob, and \l QuitJob
  * operate within a Session.
  */
 class KPOP_EXPORT Session : public QObject

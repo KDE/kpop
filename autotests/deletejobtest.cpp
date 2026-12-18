@@ -81,7 +81,7 @@ private Q_SLOTS:
             auto job = new KPOP::DeleteJob(&session);
             job->setDeleteIds(deleteIds);
             QVERIFY(job->exec());
-            QCOMPARE(job->deletedIDs(), deleteIds);
+            QCOMPARE(job->deletedIds(), deleteIds);
         } // force destruction of the session, sending a QUIT that finishes the scenario
 
         fakeServer.quit();
