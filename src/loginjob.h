@@ -106,11 +106,6 @@ public:
      */
     void setEncryptionMode(EncryptionMode mode);
 
-    /*!
-     * Sets whether to use proxy settings to \a value.
-     */
-    void setUseProxy(bool value);
-
     void start() override;
 };
 }

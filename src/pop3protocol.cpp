@@ -18,7 +18,6 @@ extern "C" {
 #include <QByteArray>
 #include <QCoreApplication>
 #include <QCryptographicHash>
-#include <QNetworkProxy>
 #include <QRegularExpression>
 
 #include <KLocalizedString>
@@ -535,8 +534,7 @@ Result POP3Protocol::openConnection(const QString &login,
                                     const QString &host,
                                     const quint16 port,
                                     const LoginJob::AuthenticationMethod authenticationMethod,
-                                    const LoginJob::EncryptionMode encryptionMode,
-                                    const bool useProxy)
+                                    const LoginJob::EncryptionMode encryptionMode)
 {
     Q_ASSERT(QThread::currentThread() != qApp->thread());
 
@@ -544,13 +542,6 @@ Result POP3Protocol::openConnection(const QString &login,
     m_try_sasl = useSASL(authenticationMethod);
 
     qCDebug(KPOP_LOG);
-
-    if (!useProxy) {
-        qCDebug(KPOP_LOG) << "requested to use no proxy";
-        QNetworkProxy proxy;
-        proxy.setType(QNetworkProxy::NoProxy);
-        mSocket->setProxy(proxy);
-    } // ## and what if useProxy() is true?
 
     do {
         closeConnection();

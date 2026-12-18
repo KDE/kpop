@@ -31,8 +31,7 @@ public:
                                         const QString &host,
                                         quint16 port,
                                         KPOP::LoginJob::AuthenticationMethod authenticationMethod,
-                                        KPOP::LoginJob::EncryptionMode encryptionMode,
-                                        bool useProxy);
+                                        KPOP::LoginJob::EncryptionMode encryptionMode);
 
     /**
      *  Attempt to properly shut down the POP3 connection by sending
