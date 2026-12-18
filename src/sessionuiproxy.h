@@ -54,7 +54,7 @@ public:
      *
      * \a socket is the socket in which encountered errors
      *
-     * Returns \c true if the error can be ignored
+     * Returns \c true if the error can be ignored.
      */
     virtual bool ignoreSslError(const QSslSocket *socket) = 0;
 };

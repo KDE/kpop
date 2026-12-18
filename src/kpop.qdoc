@@ -5,7 +5,7 @@
     \cmakepackage KF6
     \cmakecomponent KPOP
 
-    \brief Server communication over POP3 protocol.
+    \brief Server communication over the POP3 protocol.
 */
 
 /*!

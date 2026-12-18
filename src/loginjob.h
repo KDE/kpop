@@ -60,7 +60,7 @@ public:
     explicit LoginJob(Session *session);
 
     /*!
-     * Sets the user login/username to \a value.
+     * Sets the username to \a value.
      */
     void setLogin(const QString &value);
 
