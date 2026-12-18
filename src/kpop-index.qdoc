@@ -43,6 +43,12 @@
     }
     \endcode
 
+    To delete selected messages, pass their IDs from \l{KPOP::ListJob}{ListJob}
+    to \l{KPOP::DeleteJob::setDeleteIds}{setDeleteIds()} and run the
+    \l{KPOP::DeleteJob}{DeleteJob} on the same session before quitting.
+    The job marks the messages for deletion. A successful
+    \l{KPOP::QuitJob}{QuitJob} commits the pending deletions.
+
     \section1 Using the Module
 
     \include {module-use.qdocinc} {using the c++ api}
