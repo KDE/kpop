@@ -6,8 +6,8 @@
 
 #include <klocalizedstring.h>
 
+#include "kpop/error.h"
 #include "kpop/loginjob.h"
-#include "kpop/pop3errors.h"
 #include "kpop/session.h"
 #include "kpoptest/fakeserver.h"
 
@@ -47,19 +47,45 @@ private Q_SLOTS:
                  << "S: -ERR invalid password"
                  << "C: QUIT"
                  << "S: +OK";
-        QTest::newRow("wrong_password") << QStringLiteral("user") << QStringLiteral("wrong") << scenario << false << static_cast<int>(KPOP::ERR_CANNOT_LOGIN);
+        QTest::newRow("wrong_password") << QStringLiteral("user") << QStringLiteral("wrong") << scenario << false << static_cast<int>(KPOP::LoginError);
 
         scenario.clear();
         scenario << FakeServer::greeting() << "C: USER wronguser"
                  << "S: -ERR user unknown"
                  << "C: QUIT"
                  << "S: +OK";
-        QTest::newRow("wrong_user") << QStringLiteral("wronguser") << QStringLiteral("password") << scenario << false
-                                    << static_cast<int>(KPOP::ERR_CANNOT_LOGIN);
+        QTest::newRow("wrong_user") << QStringLiteral("wronguser") << QStringLiteral("password") << scenario << false << static_cast<int>(KPOP::LoginError);
 
         scenario.clear();
         scenario << "S: -ERR system unavailable" << "X";
-        QTest::newRow("bad_greeting") << QStringLiteral("user") << QStringLiteral("password") << scenario << false << static_cast<int>(KPOP::ERR_CANNOT_LOGIN);
+        QTest::newRow("bad_greeting") << QStringLiteral("user") << QStringLiteral("password") << scenario << false << static_cast<int>(KPOP::ConnectionError);
+
+        scenario.clear();
+        scenario << FakeServer::greeting() << "C: USER user"
+                 << "S: +OK user ok"
+                 << "C: PASS password"
+                 << "S: -ERR [IN-USE] mailbox locked"
+                 << "C: QUIT"
+                 << "S: +OK";
+        QTest::newRow("in_use") << QStringLiteral("user") << QStringLiteral("password") << scenario << false << static_cast<int>(KPOP::MailboxInUseError);
+
+        scenario.clear();
+        scenario << FakeServer::greeting() << "C: USER user"
+                 << "S: +OK user ok"
+                 << "C: PASS password"
+                 << "S: -ERR [LOGIN-DELAY] wait a bit"
+                 << "C: QUIT"
+                 << "S: +OK";
+        QTest::newRow("login_delay") << QStringLiteral("user") << QStringLiteral("password") << scenario << false << static_cast<int>(KPOP::LoginDelayError);
+
+        scenario.clear();
+        scenario << FakeServer::greeting() << "C: USER user"
+                 << "S: +OK user ok"
+                 << "C: PASS password"
+                 << "S: -ERR [SYS/TEMP] try later"
+                 << "C: QUIT"
+                 << "S: +OK";
+        QTest::newRow("sys_temp") << QStringLiteral("user") << QStringLiteral("password") << scenario << false << static_cast<int>(KPOP::TemporaryServerError);
     }
 
     void testUserPassLogin()
@@ -106,6 +132,7 @@ private Q_SLOTS:
         login->setPassword(QStringLiteral("password"));
         login->setAuthenticationMethod(KPOP::LoginJob::Clear);
         QVERIFY(!login->exec());
+        QCOMPARE(login->error(), KPOP::ConnectionError);
     }
 
     void testApopLogin_data()

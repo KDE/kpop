@@ -12,6 +12,7 @@
 #include "loginjob.h"
 
 #include "basejob_p.h"
+#include "error.h"
 #include "pop3protocol_p.h"
 #include "session_p.h"
 
@@ -95,7 +96,7 @@ void LoginJob::start()
 {
     Q_D(LoginJob);
     if (!POP3Protocol::initSASL()) {
-        setError(KJob::UserDefinedError);
+        setError(SaslError);
         setErrorText(i18n("Unable to initialize SASL, aborting mail check."));
         emitResult();
     }

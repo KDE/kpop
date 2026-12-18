@@ -117,6 +117,9 @@ private:
 
     [[nodiscard]] Result startSsl();
 
+    // Maps the RFC 2449 response code of the last -ERR to a KPOP::Error, or \a fallback.
+    [[nodiscard]] int errorFromResponseCode(int fallback) const;
+
     QSslSocket *const mSocket;
     bool m_try_apop = true;
     bool m_try_sasl = true;
@@ -124,6 +127,7 @@ private:
     bool mConnected = false;
     bool mContinueAfterSslError = false;
     QString m_sError;
+    QByteArray mResponseCode;
     char readBuffer[MAX_PACKET_LEN] = {};
     qint64 readBufferLen = 0;
 };

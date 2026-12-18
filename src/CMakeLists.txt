@@ -29,12 +29,12 @@ target_sources(
         basejob.h
         basejob_p.h
         deletejob.h
+        error.h
         fetchjob.h
         listjob.h
         loginjob.h
         messageinfo.h
         pop3protocol_p.h
-        pop3errors.h
         quitjob.h
         result_p.h
         session.h
@@ -47,10 +47,10 @@ ecm_generate_headers(KPOP_CamelCase_HEADERS
         HEADER_NAMES
         BaseJob
         DeleteJob
+        Error
         FetchJob
         ListJob
         LoginJob
-        Pop3Errors
         MessageInfo
         QuitJob
         Session

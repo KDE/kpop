@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: BSD-2-Clause
  *
  */
+#include "error.h"
 #include "loginjob.h"
-#include "pop3errors.h"
 #include "pop3protocol_p.h"
 
 extern "C" {
@@ -175,6 +175,15 @@ POP3Protocol::Resp POP3Protocol::getResponse(char *r_buf, unsigned int r_len)
 
         QString serverMsg = QString::fromLatin1(buf).mid(5).trimmed();
 
+        // RFC 2449: "-ERR [CODE] text"
+        mResponseCode.clear();
+        if (serverMsg.startsWith(u'[')) {
+            const qsizetype end = serverMsg.indexOf(u']');
+            if (end > 1) {
+                mResponseCode = serverMsg.mid(1, end - 1).toLatin1().toUpper();
+            }
+        }
+
         m_sError = i18n("The server said: \"%1\"", serverMsg);
 
         delete[] buf;
@@ -328,8 +337,9 @@ Result POP3Protocol::loginAPOP(const char *challenge, const QString &login, cons
         return Result::pass();
     }
 
+    const int error = errorFromResponseCode(LoginError);
     closeConnection();
-    return Result::fail(ERR_CANNOT_LOGIN,
+    return Result::fail(error,
                         i18n("Login via APOP failed. The server %1 may not support APOP, although it claims to support it, or the password may be wrong.\n\n%2",
                              host,
                              m_sError));
@@ -378,7 +388,7 @@ POP3Protocol::loginSASL(const QString &loginStr, const QString &passwordStr, con
 
     auto saslError = [&]() {
         closeConnection();
-        return Result::fail(ERR_SASL_FAILURE, i18n("An error occurred during authentication: %1", QString::fromUtf8(sasl_errdetail(conn))));
+        return Result::fail(SaslError, i18n("An error occurred during authentication: %1", QString::fromUtf8(sasl_errdetail(conn))));
     };
 
     if (result != SASL_OK) {
@@ -397,7 +407,7 @@ POP3Protocol::loginSASL(const QString &loginStr, const QString &passwordStr, con
             if (!saslInteract(client_interact, login, password)) {
                 closeConnection();
                 sasl_dispose(&conn);
-                return Result::fail(ERR_USER_CANCELED, QString());
+                return Result::fail(SaslError, QString());
             }
         }
     } while (result == SASL_INTERACT);
@@ -431,7 +441,7 @@ POP3Protocol::loginSASL(const QString &loginStr, const QString &passwordStr, con
                 if (!saslInteract(client_interact, login, password)) {
                     closeConnection();
                     sasl_dispose(&conn);
-                    return Result::fail(ERR_USER_CANCELED, QString());
+                    return Result::fail(SaslError, QString());
                 }
             }
         } while (result == SASL_INTERACT);
@@ -452,12 +462,13 @@ POP3Protocol::loginSASL(const QString &loginStr, const QString &passwordStr, con
         return Result::pass();
     }
 
+    const int error = errorFromResponseCode(LoginError);
     closeConnection();
     const QString errorString = i18n("Login via SASL (%1) failed. The server may not support %2, or the password may be wrong.\n\n%3",
                                      QLatin1StringView(mechusing),
                                      QLatin1StringView(mechusing),
                                      m_sError);
-    return Result::fail(ERR_CANNOT_LOGIN, errorString);
+    return Result::fail(error, errorString);
 }
 
 Result POP3Protocol::loginPASS(const QString &login, const QString &password, const QString &host)
@@ -468,17 +479,19 @@ Result POP3Protocol::loginPASS(const QString &login, const QString &password, co
 
     if (command(userCommand.toLocal8Bit(), buf, sizeof(buf)) != Ok) {
         qCDebug(KPOP_LOG) << "Could not login. Bad username Sorry";
+        const int error = errorFromResponseCode(LoginError);
         closeConnection();
         const QString errorString = i18n("Could not login to %1.\n\n", host) + m_sError;
-        return Result::fail(ERR_CANNOT_LOGIN, errorString);
+        return Result::fail(error, errorString);
     }
 
     const QString passwordCommand = QStringLiteral("PASS ") + password;
     if (command(passwordCommand.toLocal8Bit(), buf, sizeof(buf)) != Ok) {
         qCDebug(KPOP_LOG) << "Could not login. Bad password Sorry.";
+        const int error = errorFromResponseCode(LoginError);
         closeConnection();
         const QString errorString = i18n("Could not login to %1. The password may be wrong.\n\n%2", host, m_sError);
-        return Result::fail(ERR_CANNOT_LOGIN, errorString);
+        return Result::fail(error, errorString);
     }
     qCDebug(KPOP_LOG) << "USER/PASS login succeeded";
     return Result::pass();
@@ -509,7 +522,7 @@ Result POP3Protocol::startSsl()
                 errorString = mSocket->errorString();
             qCDebug(KPOP_LOG) << "TLS setup has failed. Aborting." << errorString;
             closeConnection();
-            return Result::fail(ERR_SSL_FAILURE, i18n("SSL/TLS error: %1", errorString));
+            return Result::fail(SslError, i18n("SSL/TLS error: %1", errorString));
         }
     } else {
         qCDebug(KPOP_LOG) << "TLS has been enabled.";
@@ -547,7 +560,7 @@ Result POP3Protocol::openConnection(const QString &login,
         mSocket->connectToHost(host, port);
         if (!mSocket->waitForConnected(s_connectTimeout)) {
             const QString errorString = i18n("%1: %2", host, mSocket->errorString());
-            return Result::fail(mSocket->error(), errorString);
+            return Result::fail(ConnectionError, errorString);
         }
 
         if (useSSL) {
@@ -564,13 +577,14 @@ Result POP3Protocol::openConnection(const QString &login,
 
         // If the server doesn't respond with a greeting
         if (getResponse(greeting_buf, GREETING_BUF_LEN) != Ok) {
+            const int error = errorFromResponseCode(ConnectionError);
             const QString errorString = i18n("Could not login to %1.\n\n", host)
                 + ((!greeting_buf || !*greeting_buf) ? i18n("The server terminated the connection immediately.")
                                                      : i18n("Server does not respond properly:\n%1\n", QLatin1StringView(greeting_buf)));
             delete[] greeting_buf;
             closeConnection();
             // we've got major problems, and possibly the wrong port
-            return Result::fail(ERR_CANNOT_LOGIN, errorString);
+            return Result::fail(error, errorString);
         }
         QString greeting = QLatin1StringView(greeting_buf);
         delete[] greeting_buf;
@@ -589,7 +603,7 @@ Result POP3Protocol::openConnection(const QString &login,
 
         if (m_try_apop && !supports_apop) {
             closeConnection();
-            return Result::fail(ERR_CANNOT_LOGIN,
+            return Result::fail(LoginError,
                                 i18n("Your POP3 server (%1) does not support APOP.\n"
                                      "Choose a different authentication method.",
                                      host));
@@ -599,7 +613,7 @@ Result POP3Protocol::openConnection(const QString &login,
         if (useTLS) {
             if (command("STLS") != Ok) {
                 closeConnection();
-                return Result::fail(ERR_SSL_FAILURE,
+                return Result::fail(SslError,
                                     i18n("Your POP3 server claims to "
                                          "support TLS but negotiation "
                                          "was unsuccessful.\nYou can "
@@ -673,7 +687,7 @@ Result POP3Protocol::get(const QString &_commandString, const bool &pipelining)
     const int maxCommands = pipelining ? MAX_COMMANDS : 1;
 
     if (commandString.indexOf(u'/') == -1 && commandString != QLatin1StringView("index") && commandString != QLatin1StringView("uidl")) {
-        return Result::fail(ERR_INTERNAL, i18n("Internal error: missing argument for command %1", commandString));
+        return Result::fail(InternalError, i18n("Internal error: missing argument for command %1", commandString));
     }
 
     const int slashPos = commandString.indexOf(u'/');
@@ -710,7 +724,7 @@ Result POP3Protocol::get(const QString &_commandString, const bool &pipelining)
                 Q_EMIT data(QByteArray(buf, bufStrLen));
             }
         } else {
-            return Result::fail(ERR_PROTOCOL, m_sError);
+            return Result::fail(ProtocolError, m_sError);
         }
         qCDebug(KPOP_LOG) << "Finishing up list";
     } else if (cmd == QLatin1StringView("remove")) {
@@ -726,7 +740,7 @@ Result POP3Protocol::get(const QString &_commandString, const bool &pipelining)
             }
             if (getResponse(buf, sizeof(buf) - 1) != Ok) {
                 if (res.success) {
-                    res = Result::fail(ERR_PROTOCOL, m_sError);
+                    res = Result::fail(ProtocolError, m_sError);
                 } else {
                     res.errorString += QStringLiteral("\n") + m_sError;
                 }
@@ -739,7 +753,7 @@ Result POP3Protocol::get(const QString &_commandString, const bool &pipelining)
         if (waitingCommands.isEmpty()) {
             qCDebug(KPOP_LOG) << "tried to request" << cmd << "for" << path << "with no specific item to get";
             closeConnection();
-            return Result::fail(ERR_INTERNAL, i18n("Internal error: missing item"));
+            return Result::fail(InternalError, i18n("Internal error: missing item"));
         }
         memset(buf, 0, sizeof(buf));
 
@@ -765,9 +779,9 @@ Result POP3Protocol::get(const QString &_commandString, const bool &pipelining)
                         const QString hostName = mSocket->peerName();
                         closeConnection();
                         if (wasConnected) {
-                            return Result::fail(ERR_DISCONNECTED, i18n("Timeout from POP3 server %1", hostName));
+                            return Result::fail(ConnectionError, i18n("Timeout from POP3 server %1", hostName));
                         } else {
-                            return Result::fail(ERR_DISCONNECTED, i18n("Connection broken from POP3 server %1", hostName));
+                            return Result::fail(ConnectionError, i18n("Connection broken from POP3 server %1", hostName));
                         }
                     }
                     if (ending == '.' && readlen > 1 && buf[0] == '\r' && buf[1] == '\n') {
@@ -828,7 +842,7 @@ Result POP3Protocol::get(const QString &_commandString, const bool &pipelining)
             } else {
                 qCDebug(KPOP_LOG) << "Could not login. Bad RETR Sorry";
                 closeConnection();
-                return Result::fail(ERR_DISCONNECTED,
+                return Result::fail(ConnectionError,
                                     i18n("Error during communication with the POP3 server while "
                                          "trying to download mail: %1",
                                          m_sError));
@@ -837,6 +851,20 @@ Result POP3Protocol::get(const QString &_commandString, const bool &pipelining)
         qCDebug(KPOP_LOG) << "Finishing up";
     }
     return Result::pass();
+}
+
+int POP3Protocol::errorFromResponseCode(int fallback) const
+{
+    if (mResponseCode == "IN-USE") {
+        return MailboxInUseError;
+    }
+    if (mResponseCode == "LOGIN-DELAY") {
+        return LoginDelayError;
+    }
+    if (mResponseCode == "SYS/TEMP") {
+        return TemporaryServerError;
+    }
+    return fallback;
 }
 
 void POP3Protocol::setContinueAfterSslError(bool b)
