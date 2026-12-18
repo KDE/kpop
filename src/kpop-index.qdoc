@@ -18,8 +18,8 @@
     auto login = new KPOP::LoginJob(&session);
     login->setHost(host);
     login->setPort(995);
-    login->setUseSSL(true);
-    login->setLogin(user);
+    login->setEncryptionMode(KPOP::LoginJob::TLS);
+    login->setUserName(user);
     login->setPassword(password);
     if (!login->exec()) {
         qWarning() << login->errorText();

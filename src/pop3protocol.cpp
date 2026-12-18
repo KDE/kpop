@@ -520,10 +520,9 @@ Result POP3Protocol::startSsl()
 Result POP3Protocol::openConnection(const QString &login,
                                     const QString &password,
                                     const QString &host,
-                                    const uint &port,
+                                    const quint16 port,
                                     const LoginJob::AuthenticationMethod authenticationMethod,
-                                    const bool useSSL,
-                                    const bool useTLS,
+                                    const LoginJob::EncryptionMode encryptionMode,
                                     const bool useProxy)
 {
     Q_ASSERT(QThread::currentThread() != qApp->thread());
@@ -550,7 +549,7 @@ Result POP3Protocol::openConnection(const QString &login,
             return Result::fail(mSocket->error(), errorString);
         }
 
-        if (useSSL) {
+        if (encryptionMode == LoginJob::TLS) {
             const Result res = startSsl();
             if (!res.success) {
                 return res;
@@ -596,7 +595,7 @@ Result POP3Protocol::openConnection(const QString &login,
         }
 
         // Try to go into TLS mode
-        if (useTLS) {
+        if (encryptionMode == LoginJob::STARTTLS) {
             if (command("STLS") != Ok) {
                 closeConnection();
                 return Result::fail(ERR_SSL_FAILURE,

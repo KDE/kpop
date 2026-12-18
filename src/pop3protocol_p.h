@@ -29,10 +29,9 @@ public:
     [[nodiscard]] Result openConnection(const QString &login,
                                         const QString &password,
                                         const QString &host,
-                                        const uint &port,
+                                        quint16 port,
                                         KPOP::LoginJob::AuthenticationMethod authenticationMethod,
-                                        bool useSSL,
-                                        bool useTLS,
+                                        KPOP::LoginJob::EncryptionMode encryptionMode,
                                         bool useProxy);
 
     /**

@@ -48,7 +48,7 @@ private Q_SLOTS:
             auto login = new KPOP::LoginJob(&session);
             login->setHost(QStringLiteral("127.0.0.1"));
             login->setPort(fakeServer.port());
-            login->setLogin(QStringLiteral("user"));
+            login->setUserName(QStringLiteral("user"));
             login->setPassword(QStringLiteral("password"));
             login->setAuthenticationMethod(KPOP::LoginJob::Clear);
             QVERIFY(login->exec());

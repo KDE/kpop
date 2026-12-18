@@ -56,13 +56,30 @@ public:
         Anonymous,
         XOAuth2,
     };
+    Q_ENUM(AuthenticationMethod)
+
+    /*!
+     * \enum KPOP::LoginJob::EncryptionMode
+     *
+     * Describes how the connection to the POP3 server is encrypted.
+     *
+     * \value Unencrypted No encryption.
+     * \value TLS Implicit TLS from the start of the connection, usually on port 995.
+     * \value STARTTLS Upgrade a plain connection to TLS with the STLS command.
+     */
+    enum EncryptionMode {
+        Unencrypted = 0,
+        TLS,
+        STARTTLS,
+    };
+    Q_ENUM(EncryptionMode)
 
     explicit LoginJob(Session *session);
 
     /*!
-     * Sets the username to \a value.
+     * Sets the user name to \a userName.
      */
-    void setLogin(const QString &value);
+    void setUserName(const QString &userName);
 
     /*!
      * Sets the user \a password.
@@ -77,7 +94,7 @@ public:
     /*!
      * Sets the POP3 server port number to \a value.
      */
-    void setPort(uint value);
+    void setPort(quint16 value);
 
     /*!
      * Sets the authentication method to \a value.
@@ -85,14 +102,9 @@ public:
     void setAuthenticationMethod(AuthenticationMethod value);
 
     /*!
-     * Sets whether to use SSL for the connection to \a value.
+     * Sets the encryption \a mode of the connection. Defaults to Unencrypted.
      */
-    void setUseSSL(bool value);
-
-    /*!
-     * Sets whether to use STARTTLS for the connection to \a value.
-     */
-    void setUseTLS(bool value);
+    void setEncryptionMode(EncryptionMode mode);
 
     /*!
      * Sets whether to use proxy settings to \a value.

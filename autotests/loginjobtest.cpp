@@ -81,7 +81,7 @@ private Q_SLOTS:
             login = new KPOP::LoginJob(&session);
             login->setHost(QStringLiteral("127.0.0.1"));
             login->setPort(fakeServer.port());
-            login->setLogin(user);
+            login->setUserName(user);
             login->setPassword(password);
             login->setAuthenticationMethod(KPOP::LoginJob::Clear);
             const bool result = login->exec();
@@ -102,7 +102,7 @@ private Q_SLOTS:
         auto login = new KPOP::LoginJob(&session);
         login->setHost(QStringLiteral("127.0.0.1"));
         login->setPort(0); // Invalid port
-        login->setLogin(QStringLiteral("user"));
+        login->setUserName(QStringLiteral("user"));
         login->setPassword(QStringLiteral("password"));
         login->setAuthenticationMethod(KPOP::LoginJob::Clear);
         QVERIFY(!login->exec());
@@ -158,7 +158,7 @@ private Q_SLOTS:
             auto login = new KPOP::LoginJob(&session);
             login->setHost(QStringLiteral("127.0.0.1"));
             login->setPort(fakeServer.port());
-            login->setLogin(QStringLiteral("user"));
+            login->setUserName(QStringLiteral("user"));
             login->setPassword(QStringLiteral("password"));
             login->setAuthenticationMethod(KPOP::LoginJob::APOP);
             const bool result = login->exec();
@@ -189,7 +189,7 @@ private Q_SLOTS:
             auto login = new KPOP::LoginJob(&session);
             login->setHost(QStringLiteral("127.0.0.1"));
             login->setPort(fakeServer.port());
-            login->setLogin(QStringLiteral("user"));
+            login->setUserName(QStringLiteral("user"));
             login->setPassword(QStringLiteral("password"));
             login->setAuthenticationMethod(KPOP::LoginJob::Plain);
             bool result = login->exec();

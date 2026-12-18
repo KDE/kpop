@@ -25,13 +25,12 @@ public:
     {
     }
 
-    QString mLogin;
+    QString mUserName;
     QString mPassword;
     QString mHost;
-    uint mPort = 110;
+    quint16 mPort = 110;
     LoginJob::AuthenticationMethod mAuthenticationMethod = LoginJob::Clear;
-    bool mUseSSL = false;
-    bool mUseTLS = false;
+    LoginJob::EncryptionMode mEncryptionMode = LoginJob::Unencrypted;
     bool mUseProxy = false;
 };
 }
@@ -43,10 +42,10 @@ LoginJob::LoginJob(Session *session)
 {
 }
 
-void LoginJob::setLogin(const QString &value)
+void LoginJob::setUserName(const QString &userName)
 {
     Q_D(LoginJob);
-    d->mLogin = value;
+    d->mUserName = userName;
 }
 
 void LoginJob::setPassword(const QString &password)
@@ -61,7 +60,7 @@ void LoginJob::setHost(const QString &value)
     d->mHost = value;
 }
 
-void LoginJob::setPort(const uint value)
+void LoginJob::setPort(const quint16 value)
 {
     Q_D(LoginJob);
     d->mPort = value;
@@ -73,16 +72,10 @@ void LoginJob::setAuthenticationMethod(const AuthenticationMethod value)
     d->mAuthenticationMethod = value;
 }
 
-void LoginJob::setUseSSL(const bool value)
+void LoginJob::setEncryptionMode(const EncryptionMode mode)
 {
     Q_D(LoginJob);
-    d->mUseSSL = value;
-}
-
-void LoginJob::setUseTLS(const bool value)
-{
-    Q_D(LoginJob);
-    d->mUseTLS = value;
+    d->mEncryptionMode = mode;
 }
 
 void LoginJob::setUseProxy(const bool value)
@@ -106,7 +99,7 @@ void LoginJob::start()
     QMetaObject::invokeMethod(protocol, [this, d, protocol] {
         Q_ASSERT(QThread::currentThread() != qApp->thread());
         const Result result =
-            protocol->openConnection(d->mLogin, d->mPassword, d->mHost, d->mPort, d->mAuthenticationMethod, d->mUseSSL, d->mUseTLS, d->mUseProxy);
+            protocol->openConnection(d->mUserName, d->mPassword, d->mHost, d->mPort, d->mAuthenticationMethod, d->mEncryptionMode, d->mUseProxy);
         QMetaObject::invokeMethod(
             this,
             [d, result] {
