@@ -38,8 +38,20 @@ class KPOP_EXPORT Session : public QObject
     friend class BaseJobPrivate;
 
 public:
-    explicit Session(QObject *parent = nullptr);
+    /*!
+     */
+    explicit Session(const QString &hostName, quint16 port, QObject *parent = nullptr);
     ~Session() override;
+
+    /*!
+     * Returns the host name used for this session
+     */
+    [[nodiscard]] QString hostName() const;
+
+    /*!
+     * Returns the port used for this session
+     */
+    [[nodiscard]] quint16 port() const;
 
     /*!
      * Returns \c true if POP3 command pipelining is enabled.

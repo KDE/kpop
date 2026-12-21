@@ -13,8 +13,10 @@
 
 using namespace KPOP;
 
-SessionPrivate::SessionPrivate(Session *q)
+SessionPrivate::SessionPrivate(const QString &host, quint16 port, Session *q)
     : q_ptr(q)
+    , mHost(host)
+    , mPort(port)
     , mProtocol(std::make_unique<POP3Protocol>())
     , mThread(new QThread)
 {
@@ -30,9 +32,9 @@ SessionPrivate::SessionPrivate(Session *q)
     mThread->start();
 }
 
-Session::Session(QObject *parent)
+Session::Session(const QString &hostName, quint16 port, QObject *parent)
     : QObject(parent)
-    , d(std::make_unique<SessionPrivate>(this))
+    , d(std::make_unique<SessionPrivate>(hostName, port, this))
 {
     qRegisterMetaType<Result>();
 }
@@ -48,6 +50,16 @@ SessionPrivate::~SessionPrivate()
 }
 
 Session::~Session() = default;
+
+QString Session::hostName() const
+{
+    return d->mHost;
+}
+
+quint16 Session::port() const
+{
+    return d->mPort;
+}
 
 bool Session::pipelining() const
 {

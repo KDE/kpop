@@ -87,16 +87,6 @@ public:
     void setPassword(const QString &password);
 
     /*!
-     * Sets the POP3 server host name or IP address to \a value.
-     */
-    void setHost(const QString &value);
-
-    /*!
-     * Sets the POP3 server port number to \a value.
-     */
-    void setPort(quint16 value);
-
-    /*!
      * Sets the authentication method to \a value.
      */
     void setAuthenticationMethod(AuthenticationMethod value);

@@ -25,7 +25,7 @@ class SessionPrivate
 
     Q_DECLARE_PUBLIC(Session)
 public:
-    explicit SessionPrivate(Session *q);
+    explicit SessionPrivate(const QString &hostName, quint16 port, Session *q);
     ~SessionPrivate();
 
     // Warning: this object lives in a different thread
@@ -40,6 +40,8 @@ public:
 private:
     void handleSslError(const QSslSocket *socket);
 
+    const QString mHost;
+    const quint16 mPort;
     bool mPipelining = false;
     std::unique_ptr<POP3Protocol> mProtocol;
     KJob *mCurrentJob = nullptr;

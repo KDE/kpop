@@ -68,11 +68,9 @@ private Q_SLOTS:
         fakeServer.startAndWait();
 
         {
-            KPOP::Session session;
+            KPOP::Session session(QStringLiteral("127.0.0.1"), fakeServer.port());
 
             auto login = new KPOP::LoginJob(&session);
-            login->setHost(QStringLiteral("127.0.0.1"));
-            login->setPort(fakeServer.port());
             login->setUserName(QStringLiteral("user"));
             login->setPassword(QStringLiteral("password"));
             login->setAuthenticationMethod(KPOP::LoginJob::Clear);
@@ -104,11 +102,9 @@ private Q_SLOTS:
         fakeServer.setScenario(scenario);
         fakeServer.startAndWait();
 
-        KPOP::Session session;
+        KPOP::Session session(QStringLiteral("127.0.0.1"), fakeServer.port());
 
         auto login = new KPOP::LoginJob(&session);
-        login->setHost(QStringLiteral("127.0.0.1"));
-        login->setPort(fakeServer.port());
         login->setUserName(QStringLiteral("user"));
         login->setPassword(QStringLiteral("password"));
         login->setAuthenticationMethod(KPOP::LoginJob::Clear);

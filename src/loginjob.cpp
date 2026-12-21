@@ -28,8 +28,6 @@ public:
 
     QString mUserName;
     QString mPassword;
-    QString mHost;
-    quint16 mPort = 110;
     LoginJob::AuthenticationMethod mAuthenticationMethod = LoginJob::Clear;
     LoginJob::EncryptionMode mEncryptionMode = LoginJob::Unencrypted;
 };
@@ -52,18 +50,6 @@ void LoginJob::setPassword(const QString &password)
 {
     Q_D(LoginJob);
     d->mPassword = password;
-}
-
-void LoginJob::setHost(const QString &value)
-{
-    Q_D(LoginJob);
-    d->mHost = value;
-}
-
-void LoginJob::setPort(const quint16 value)
-{
-    Q_D(LoginJob);
-    d->mPort = value;
 }
 
 void LoginJob::setAuthenticationMethod(const AuthenticationMethod value)
@@ -93,7 +79,8 @@ void LoginJob::start()
     POP3Protocol *protocol = d->sessionInternal()->getProtocol();
     QMetaObject::invokeMethod(protocol, [this, d, protocol] {
         Q_ASSERT(QThread::currentThread() != qApp->thread());
-        const Result result = protocol->openConnection(d->mUserName, d->mPassword, d->mHost, d->mPort, d->mAuthenticationMethod, d->mEncryptionMode);
+        const Result result =
+            protocol->openConnection(d->mUserName, d->mPassword, session()->hostName(), session()->port(), d->mAuthenticationMethod, d->mEncryptionMode);
         QMetaObject::invokeMethod(
             this,
             [d, result] {

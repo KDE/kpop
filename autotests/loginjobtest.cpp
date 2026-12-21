@@ -102,11 +102,9 @@ private Q_SLOTS:
 
         KPOP::LoginJob *login;
         {
-            KPOP::Session session;
+            KPOP::Session session(QStringLiteral("127.0.0.1"), fakeServer.port());
 
             login = new KPOP::LoginJob(&session);
-            login->setHost(QStringLiteral("127.0.0.1"));
-            login->setPort(fakeServer.port());
             login->setUserName(user);
             login->setPassword(password);
             login->setAuthenticationMethod(KPOP::LoginJob::Clear);
@@ -123,11 +121,9 @@ private Q_SLOTS:
 
     void testWrongHostLogin()
     {
-        KPOP::Session session;
+        KPOP::Session session(QStringLiteral("127.0.0.1"), 0); // Invalid port
 
         auto login = new KPOP::LoginJob(&session);
-        login->setHost(QStringLiteral("127.0.0.1"));
-        login->setPort(0); // Invalid port
         login->setUserName(QStringLiteral("user"));
         login->setPassword(QStringLiteral("password"));
         login->setAuthenticationMethod(KPOP::LoginJob::Clear);
@@ -180,11 +176,9 @@ private Q_SLOTS:
         fakeServer.startAndWait();
 
         {
-            KPOP::Session session;
+            KPOP::Session session(QStringLiteral("127.0.0.1"), fakeServer.port());
 
             auto login = new KPOP::LoginJob(&session);
-            login->setHost(QStringLiteral("127.0.0.1"));
-            login->setPort(fakeServer.port());
             login->setUserName(QStringLiteral("user"));
             login->setPassword(QStringLiteral("password"));
             login->setAuthenticationMethod(KPOP::LoginJob::APOP);
@@ -211,11 +205,9 @@ private Q_SLOTS:
         fakeServer.startAndWait();
 
         {
-            KPOP::Session session;
+            KPOP::Session session(QStringLiteral("127.0.0.1"), fakeServer.port());
 
             auto login = new KPOP::LoginJob(&session);
-            login->setHost(QStringLiteral("127.0.0.1"));
-            login->setPort(fakeServer.port());
             login->setUserName(QStringLiteral("user"));
             login->setPassword(QStringLiteral("password"));
             login->setAuthenticationMethod(KPOP::LoginJob::Plain);
