@@ -1,0 +1,169 @@
+# Latvian translations for kpop package.
+# Copyright (C) 2026 This file is copyright:
+# This file is distributed under the same license as the kpop package.
+# Automatically generated, 2026.
+# Rihards Priedītis <rprieditis@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kpop\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"POT-Creation-Date: 2026-12-21 15:59+0000\n"
+"PO-Revision-Date: 2026-12-27 17:20+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
+"Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
+"Language: lv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : "
+"2);\n"
+
+#: loginjob.cpp:72
+#, kde-format
+msgid "Unable to initialize SASL, aborting mail check."
+msgstr "Nespēj inicializēt SASL. Pasta pārbaudi atceļ."
+
+#: pop3protocol.cpp:186
+#, kde-format
+msgid "The server said: \"%1\""
+msgstr "Serveris atbildēja: „%1“"
+
+#: pop3protocol.cpp:208
+#, kde-format
+msgid "The server terminated the connection."
+msgstr "Serveris savienojumu pārtrauca."
+
+#: pop3protocol.cpp:210
+#, kde-format
+msgid ""
+"Invalid response from server:\n"
+"\"%1\""
+msgstr ""
+"Nederīga atbilde no servera:\n"
+"„%1“"
+
+#: pop3protocol.cpp:242 pop3protocol.cpp:246
+#, kde-format
+msgid "Could not send to server.\n"
+msgstr "Nevarēja nosūtīt serverim.\n"
+
+#: pop3protocol.cpp:342
+#, kde-format
+msgid ""
+"Login via APOP failed. The server %1 may not support APOP, although it "
+"claims to support it, or the password may be wrong.\n"
+"\n"
+"%2"
+msgstr ""
+"Pierakstīšanās ar APOP neizdevās. Iespējams, serveris „%1“ neatbalsta APOP, "
+"lai gan apgalvo, ka atbalsta, vai arī parole ir nepareiza.\n"
+"\n"
+"%2"
+
+#: pop3protocol.cpp:390
+#, kde-format
+msgid "An error occurred during authentication: %1"
+msgstr "Autentifikācijas laikā notikusi kļūda: %1"
+
+#: pop3protocol.cpp:466
+#, kde-format
+msgid ""
+"Login via SASL (%1) failed. The server may not support %2, or the password "
+"may be wrong.\n"
+"\n"
+"%3"
+msgstr ""
+"Pierakstīšanās ar SASL (%1) neizdevās. Iespējams, serveris neatbalsta „%2“, "
+"vai arī parole ir nepareiza.\n"
+"\n"
+"%3"
+
+#: pop3protocol.cpp:483 pop3protocol.cpp:571
+#, kde-format
+msgid ""
+"Could not login to %1.\n"
+"\n"
+msgstr ""
+"Neizdevās pierakstīties „%1“.\n"
+"\n"
+
+#: pop3protocol.cpp:492
+#, kde-format
+msgid ""
+"Could not login to %1. The password may be wrong.\n"
+"\n"
+"%2"
+msgstr ""
+"Neizdevās pierakstīties „%1“. Iespējams, parole ir nepareiza.\n"
+"\n"
+"%2"
+
+#: pop3protocol.cpp:524
+#, kde-format
+msgid "SSL/TLS error: %1"
+msgstr "SSL/TLS kļūda: %1"
+
+#: pop3protocol.cpp:552
+#, kde-format
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: pop3protocol.cpp:572
+#, kde-format
+msgid "The server terminated the connection immediately."
+msgstr "Serveris savienojumu nekavējoties pārtrauca."
+
+#: pop3protocol.cpp:573
+#, kde-format
+msgid ""
+"Server does not respond properly:\n"
+"%1\n"
+msgstr ""
+"Serveris korekti neatbild:\n"
+"%1\n"
+
+#: pop3protocol.cpp:597
+#, kde-format
+msgid ""
+"Your POP3 server (%1) does not support APOP.\n"
+"Choose a different authentication method."
+msgstr ""
+"POP3 serveris (%1) neatbalsta APOP.\n"
+"Izvēlieties citu autentifikācijas metodi."
+
+#: pop3protocol.cpp:607
+#, kde-format
+msgid ""
+"Your POP3 server claims to support TLS but negotiation was unsuccessful.\n"
+"You can disable TLS in the POP account settings dialog."
+msgstr ""
+"Jūsu POP3 serveris apgalvo, ka atbalsta TLS, taču vienošanās neizdevās.\n"
+"TLS var izslēgt POP konta iestatījumu dialoglodziņā."
+
+#: pop3protocol.cpp:680
+#, kde-format
+msgid "Internal error: missing argument for command %1"
+msgstr "Iekšēja kļūda: „%1“ komandai trūkst parametra"
+
+#: pop3protocol.cpp:746
+#, kde-format
+msgid "Internal error: missing item"
+msgstr "Iekšēja kļūda: trūkst vienuma"
+
+#: pop3protocol.cpp:772
+#, kde-format
+msgid "Timeout from POP3 server %1"
+msgstr "Noildze no POP3 servera „%1“"
+
+#: pop3protocol.cpp:774
+#, kde-format
+msgid "Connection broken from POP3 server %1"
+msgstr "Savienojums ar POP3 serveri „%1“ ir pārtraukts"
+
+#: pop3protocol.cpp:836
+#, kde-format
+msgid ""
+"Error during communication with the POP3 server while trying to download "
+"mail: %1"
+msgstr "Kļūda saziņā ar POP3 serveri, mēģinot lejupielādēt pastu: %1"

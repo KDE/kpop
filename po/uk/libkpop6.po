@@ -1,0 +1,172 @@
+# Copyright (C) 2026 This file is copyright:
+# This file is distributed under the same license as the kpop package.
+#
+# SPDX-FileCopyrightText: 2026 Yuri Chornoivan <yurchor@ukr.net>
+msgid ""
+msgstr ""
+"Project-Id-Version: kpop\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"POT-Creation-Date: 2026-12-21 15:59+0000\n"
+"PO-Revision-Date: 2026-12-27 15:53+0200\n"
+"Last-Translator: Yuri Chornoivan <yurchor@ukr.net>\n"
+"Language-Team: Ukrainian <kde-i18n-uk@kde.org>\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=n==1 ? 3 : n%10==1 && n%100!=11 ? 0 : n"
+"%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"X-Generator: Lokalize 25.12.1\n"
+
+#: loginjob.cpp:72
+#, kde-format
+msgid "Unable to initialize SASL, aborting mail check."
+msgstr "Не вдалося ініціалізувати SASL, перериваємо перевірку пошти."
+
+#: pop3protocol.cpp:186
+#, kde-format
+msgid "The server said: \"%1\""
+msgstr "Повідомлення сервера: «%1»"
+
+#: pop3protocol.cpp:208
+#, kde-format
+msgid "The server terminated the connection."
+msgstr "Сервер розірвав з'єднання."
+
+#: pop3protocol.cpp:210
+#, kde-format
+msgid ""
+"Invalid response from server:\n"
+"\"%1\""
+msgstr ""
+"Некоректна відповідь від сервера:\n"
+"\"%1\""
+
+#: pop3protocol.cpp:242 pop3protocol.cpp:246
+#, kde-format
+msgid "Could not send to server.\n"
+msgstr "Не вдалося надіслати на сервер.\n"
+
+#: pop3protocol.cpp:342
+#, kde-format
+msgid ""
+"Login via APOP failed. The server %1 may not support APOP, although it "
+"claims to support it, or the password may be wrong.\n"
+"\n"
+"%2"
+msgstr ""
+"Невдала спроб входу до системи за допомогою APOP. Можливо, на сервері %1 не "
+"передбачено підтримки APOP, хоча сервер оголошує про його підтримку, або, "
+"можливо, вказано помилковий пароль.\n"
+"\n"
+"%2"
+
+#: pop3protocol.cpp:390
+#, kde-format
+msgid "An error occurred during authentication: %1"
+msgstr "Під час спроби розпізнавання сталася помилка: %1"
+
+#: pop3protocol.cpp:466
+#, kde-format
+msgid ""
+"Login via SASL (%1) failed. The server may not support %2, or the password "
+"may be wrong.\n"
+"\n"
+"%3"
+msgstr ""
+"Спроба входу за допомогою SASL (%1) зазнала невдачі. Можливо, на сервері не "
+"передбачено підтримки %2, або, можливо, вказано помилковий пароль.\n"
+"\n"
+"%3"
+
+#: pop3protocol.cpp:483 pop3protocol.cpp:571
+#, kde-format
+msgid ""
+"Could not login to %1.\n"
+"\n"
+msgstr ""
+"Не вдалося увійти до %1.\n"
+"\n"
+
+#: pop3protocol.cpp:492
+#, kde-format
+msgid ""
+"Could not login to %1. The password may be wrong.\n"
+"\n"
+"%2"
+msgstr ""
+"Не вдалося увійти до %1. Можливо, вказано помилковий пароль.\n"
+"\n"
+"%2"
+
+#: pop3protocol.cpp:524
+#, kde-format
+msgid "SSL/TLS error: %1"
+msgstr "Помилка SSL/TLS: %1"
+
+#: pop3protocol.cpp:552
+#, kde-format
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: pop3protocol.cpp:572
+#, kde-format
+msgid "The server terminated the connection immediately."
+msgstr "Сервер негайно розірвав з'єднання."
+
+#: pop3protocol.cpp:573
+#, kde-format
+msgid ""
+"Server does not respond properly:\n"
+"%1\n"
+msgstr ""
+"Сервер не надав належної відповіді:\n"
+"%1\n"
+
+#: pop3protocol.cpp:597
+#, kde-format
+msgid ""
+"Your POP3 server (%1) does not support APOP.\n"
+"Choose a different authentication method."
+msgstr ""
+"На вашому сервері POP3 (%1) не передбачено підтримки APOP.\n"
+"Виберіть інший спосіб розпізнавання."
+
+#: pop3protocol.cpp:607
+#, kde-format
+msgid ""
+"Your POP3 server claims to support TLS but negotiation was unsuccessful.\n"
+"You can disable TLS in the POP account settings dialog."
+msgstr ""
+"Ваш сервер POP3 оголошує про підтримку TLS, але спроба узгодити захист була "
+"невдалою.\n"
+"Ви можете вимкнути TLS у вікні параметрів облікового запису POP."
+
+#: pop3protocol.cpp:680
+#, kde-format
+msgid "Internal error: missing argument for command %1"
+msgstr "Внутрішня помилка: пропущено аргумент у команді %1"
+
+#: pop3protocol.cpp:746
+#, kde-format
+msgid "Internal error: missing item"
+msgstr "Внутрішня помилка: пропущено запис"
+
+#: pop3protocol.cpp:772
+#, kde-format
+msgid "Timeout from POP3 server %1"
+msgstr "Перевищено час очікування даних від сервера POP3 %1"
+
+#: pop3protocol.cpp:774
+#, kde-format
+msgid "Connection broken from POP3 server %1"
+msgstr "Розірвано з'єднання із сервером POP3 %1"
+
+#: pop3protocol.cpp:836
+#, kde-format
+msgid ""
+"Error during communication with the POP3 server while trying to download "
+"mail: %1"
+msgstr ""
+"Помилка під час обміну даними з сервером POP3 під час спроби отримання "
+"пошти: %1"
