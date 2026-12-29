@@ -1,0 +1,166 @@
+# SPDX-FileCopyrightText: 2026 Matjaž Jeran <matjaz.jeran@amis.net>
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"POT-Creation-Date: 2026-12-21 15:59+0000\n"
+"PO-Revision-Date: 2026-12-28 17:35+0100\n"
+"Last-Translator: Matjaž Jeran <matjaz.jeran@amis.net>\n"
+"Language-Team: Slovenian <lugos-slo@lugos.si>\n"
+"Language: sl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%100==1 ? 1 : n%100==2 ? 2 : n%100==3 || n"
+"%100==4 ? 3 : 0);\n"
+"X-Generator: Poedit 3.10\n"
+
+#: loginjob.cpp:72
+#, kde-format
+msgid "Unable to initialize SASL, aborting mail check."
+msgstr "Inicializacija SASL ni uspela; preverjanje pošte je prekinjeno."
+
+#: pop3protocol.cpp:186
+#, kde-format
+msgid "The server said: \"%1\""
+msgstr "Strežnik je sporočil: \"%1\""
+
+#: pop3protocol.cpp:208
+#, kde-format
+msgid "The server terminated the connection."
+msgstr "Strežnik je prekinil povezavo."
+
+#: pop3protocol.cpp:210
+#, kde-format
+msgid ""
+"Invalid response from server:\n"
+"\"%1\""
+msgstr ""
+"Neveljaven odziv strežnika:\n"
+"\"%1\""
+
+#: pop3protocol.cpp:242 pop3protocol.cpp:246
+#, kde-format
+msgid "Could not send to server.\n"
+msgstr "Pošiljanje na strežnik ni uspelo.\n"
+
+#: pop3protocol.cpp:342
+#, kde-format
+msgid ""
+"Login via APOP failed. The server %1 may not support APOP, although it "
+"claims to support it, or the password may be wrong.\n"
+"\n"
+"%2"
+msgstr ""
+"Prijava prek APOP ni uspela. Strežnik %1 morda ne podpira APOP, čeprav trdi, "
+"da ga, ali pa je morda geslo napačno.\n"
+"\n"
+"%2"
+
+#: pop3protocol.cpp:390
+#, kde-format
+msgid "An error occurred during authentication: %1"
+msgstr "Med overjanjem je prišlo do napake: %1"
+
+#: pop3protocol.cpp:466
+#, kde-format
+msgid ""
+"Login via SASL (%1) failed. The server may not support %2, or the password "
+"may be wrong.\n"
+"\n"
+"%3"
+msgstr ""
+"Prijava prek SASL (%1) ni uspela. Strežnik morda ne podpira %2 ali pa je "
+"geslo napačno.\n"
+"\n"
+"%3"
+
+#: pop3protocol.cpp:483 pop3protocol.cpp:571
+#, kde-format
+msgid ""
+"Could not login to %1.\n"
+"\n"
+msgstr ""
+"Prijava v %1 ni uspela.\n"
+"\n"
+
+#: pop3protocol.cpp:492
+#, kde-format
+msgid ""
+"Could not login to %1. The password may be wrong.\n"
+"\n"
+"%2"
+msgstr ""
+"Prijava v %1 ni uspela. Geslo je morda napačno.\n"
+"\n"
+"%2"
+
+#: pop3protocol.cpp:524
+#, kde-format
+msgid "SSL/TLS error: %1"
+msgstr "Napaka SSL/TLS: %1"
+
+#: pop3protocol.cpp:552
+#, kde-format
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: pop3protocol.cpp:572
+#, kde-format
+msgid "The server terminated the connection immediately."
+msgstr "Strežnik je takoj prekinil povezavo."
+
+#: pop3protocol.cpp:573
+#, kde-format
+msgid ""
+"Server does not respond properly:\n"
+"%1\n"
+msgstr ""
+"Strežnik se ne odziva pravilno:\n"
+"%1\n"
+
+#: pop3protocol.cpp:597
+#, kde-format
+msgid ""
+"Your POP3 server (%1) does not support APOP.\n"
+"Choose a different authentication method."
+msgstr ""
+"Vaš strežnik POP3 (%1) ne podpira APOP.\n"
+"Izberite drug način avtentikacije."
+
+#: pop3protocol.cpp:607
+#, kde-format
+msgid ""
+"Your POP3 server claims to support TLS but negotiation was unsuccessful.\n"
+"You can disable TLS in the POP account settings dialog."
+msgstr ""
+"Vaš strežnik POP3 trdi, da podpira TLS, vendar pogajanje ni bilo uspešno.\n"
+"TLS lahko onemogočite v pogovornem oknu z nastavitvami računa POP."
+
+#: pop3protocol.cpp:680
+#, kde-format
+msgid "Internal error: missing argument for command %1"
+msgstr "Notranja napaka: manjka argument za ukaz %1"
+
+#: pop3protocol.cpp:746
+#, kde-format
+msgid "Internal error: missing item"
+msgstr "Notranja napaka: manjka element"
+
+#: pop3protocol.cpp:772
+#, kde-format
+msgid "Timeout from POP3 server %1"
+msgstr "Časovna omejitev pri strežniku POP3 %1"
+
+#: pop3protocol.cpp:774
+#, kde-format
+msgid "Connection broken from POP3 server %1"
+msgstr "Povezava s strežnikom POP3 je prekinjena %1"
+
+#: pop3protocol.cpp:836
+#, kde-format
+msgid ""
+"Error during communication with the POP3 server while trying to download "
+"mail: %1"
+msgstr ""
+"Napaka pri komunikaciji s strežnikom POP3 med poskusom prenosa pošte: %1"
